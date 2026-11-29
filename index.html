@@ -1098,9 +1098,9 @@ function pfEtiket(){
 function pfAc(){
   acNo++;
   var sh=$("sheet");
-  var h='<button class="close" id="cl" aria-label="Kapat">✕</button><div class="sbody pfs"><h2>Hangi platformların var?</h2><p class="ov">Sadece bunlarda izleyebileceğin filmleri önerelim.</p><div class="pfc">';
+  var h='<button class="close" id="cl" aria-label="Kapat">✕</button><div class="sbody pfs"><h2>Hangi platformların var?</h2><p class="ov">Seçersen sadece bunlardaki filmleri öneririz. Boş bırakırsan hepsinden.</p><div class="pfc">';
   PLATS.forEach(function(p){h+='<button class="chip" data-id="'+p.id+'" aria-pressed="'+(PF.indexOf(p.id)>=0)+'">'+p.ad+'</button>'});
-  h+='</div><button class="cta" id="pf-tm">Tamam</button><p class="pfn">Hiçbirini seçmezsen tüm filmlerden öneririz.<br>Bilgiler Türkiye için, JustWatch verisine göre.</p></div>';
+  h+='</div><button class="cta" id="pf-tm">Tamam</button><p class="pfn">Bilgiler Türkiye için, JustWatch verisine göre.</p></div>';
   sh.innerHTML=h;sh.scrollTop=0;
   [].forEach.call(sh.querySelectorAll(".pfc .chip"),function(c){c.onclick=function(){
     var id=parseInt(c.getAttribute("data-id"),10),i=PF.indexOf(id);
