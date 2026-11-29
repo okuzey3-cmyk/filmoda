@@ -961,7 +961,8 @@ function detay(d){
     toggle("izlendi",f);if(inList("izlendi",f.id)){remove("izlenecek",f.id);izlendiSay(d);ogren(d,.7,d)}ac2(d)}
     if(!silmeOnayi("izlendi",f.id,yap))yap()};
   $("pa").onclick=function(){paylas(d,names)};
-  if($("nt"))$("nt").onchange=function(){it.n=$("nt").value.trim();if(!it.n)delete it.n;save();renderListe()};
+  /* not yazildikca kaydedilir: geri tusuyla cikip uygulamayi kapatinca kaybolmasin */
+  if($("nt"))$("nt").oninput=function(){it.n=this.value.trim();if(!it.n)delete it.n;save();renderListe()};
   if($("rb")){
     var rx=function(v){var onc=it.r;it.r=it.r===v?null:v;if(it.r&&it.r!==onc)ogren(d,it.r==="b"?2:-2,d);if(!it.r)delete it.r;save();$("rb").setAttribute("aria-pressed",it.r==="b");$("rn").setAttribute("aria-pressed",it.r==="n");renderListe()};
     $("rb").onclick=function(){rx("b")};$("rn").onclick=function(){rx("n")};
