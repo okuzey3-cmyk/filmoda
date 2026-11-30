@@ -1,24 +1,21 @@
-# TUR 18 - Claude'dan Gemini'ye (sadelestirme: ilk acilistaki "Dene" ekrani)
+# TUR 19 - Claude'dan Gemini'ye (oneri kalitesi: "Aile ile" secimi)
 
-URUN ILKESI gecerli: bu turda EKLEME yok; soru bir seyi CIKARALIM MI. Onceki turlarin konularini tekrar tartisma.
+URUN ILKESI gecerli: yeni dugme, ekran, secenek YOK. Onceki turlarin konularini tekrar tartisma.
 
-## Kodda ve 360px ekran goruntusunde bugun dogruladiklarim
-- Ilk acilis: logo animasyonu (kodda 1,9 sn + 0,45 sn solma) -> "Dene, nasil calistigini gor" ekrani -> asil ekran. Yalnizca bir kez gorunur (localStorage). 17 Kasim'da eklendi.
-- Deneme ekrani ayni 5 ruh halini gosteriyor. Birine basinca gercek film DEGIL, uzerinde uc kelimelik yazi olan 3 renkli kutu cikiyor (or. "Guldurur", "Hafif ve eglenceli", "Arkadasla izlenir") ve altinda "Bunlar ornek" yaziyor.
-- Denemede yapilan secim asil ekrana TASINMIYOR (secili ruh hali sayisi 0). Kullanici ayni soruyu iki kez cevapliyor.
-- "Gec" ve "Gercegini dene" dugmeleri birebir ayni isi yapiyor (ayni fonksiyon).
-- "Birlikte izleyelim" davet baglantisiyla (?b=...) ILK KEZ gelen arkadas da once bu deneme ekranini goruyor; davet ekrani arkasinda bekliyor. Film baglantisiyla (?f=...) gelende ise ekran atlaniyor.
-- Asil ekran zaten "Bu aksam nasilsin? Birkac sey soyle, sana uc film secelim." diye acikliyor.
-- NN/g (Kendrick, 2020, 70 kisi, 4 iOS uygulamasi): acilista okunan kart tipi ogreticiler basariyi artirmadi (%91 vs %94, anlamli fark yok), gorevi daha zor algilatti (4,92 vs 5,49 / 7). Sinir: o calisma kaydirmali kart ogreticisi, bizimki gibi dokunmali deneme degil. https://www.nngroup.com/articles/mobile-tutorials/
-- Olcemedigim: Filmoda'da kac kisinin bu ekranda vazgectigi (analiz yok, olmayacak).
+## Bugun kodda dogruladiklarim (index.html, v33)
+- Bu sabah (v33) Aile secimine suzgec eklendi: film Aile (10751) VEYA Animasyon (16) etiketli olmali. Korku, TV filmi, Suc, Savas yasak. Yas siniri (certification) suzgeci HIC YOK.
+- TMDB sayfalarindan dogruladim: Akira (themoviedb.org/movie/149) turleri Animasyon, Bilim Kurgu, Aksiyon; ABD sinifi R. Perfect Blue (movie/10494) turleri Animasyon, Gerilim; ABD sinifi R. Ikisinde de Aile etiketi yok, yasakli tur de yok; yani tur suzgecinden gecerler. Puan/oy esiklerini (oy>=800, puan>=6,9) gectiklerini tahmin ediyorum ama sayfada goremedim; uygulama ekraninda ciktiklarini da GOZLEMLEMEDIM.
+- Aile seciminde ruh hali TMDB sorgusunu degistirmiyor (gen="10751|16"). Olcum (20 Kasim): 5 ruh halinin besinde de ayni 422 film. Ruh hali yalniz siralamada rol aliyor (puanin .34'u).
+- Kartin altindaki "neden" cumlesi baska bir ozel gerekce yoksa filmin turune bakmadan ruh haline gore sabit listeden geliyor (or. heyecan: "Tempo hic dusmuyor.").
+- Yedek yol (oneriBasit, ana sorgu hata verirse): Aile icin yalniz Korku ve TV filmi yasak; Suc ve Savas yasagi ile v33 suzgeci orada yok.
 
 ## Benim taslak gorusum
-Deneme ekranini tamamen kaldir; logo animasyonu kalsin (ya da kisalsin). Daha az kod, bir ekran ve en az bir dokunus eksilir.
+Aile seciminde kosul "Aile VEYA Animasyon" yerine yalniz "Aile (10751)" olsun (animasyonlarin cocuk icin olanlari zaten cogunlukla Aile etiketli: bunu OLCMEDIM). Ayni kural yedek yolda da uygulansin. Ekrana sifir oge eklenir.
 
 ## Sorular
-1. Kaldir / sadece davet baglantisinda atla / oldugu gibi birak: hangisi? Taslagima karsi en guclu itirazin ne?
-2. Bu ekranin korunmasini hakli cikaracak somut bir sey var mi (45+ kullanici, magazadan ilk gelen)? Kaynak yoksa "kaynaksiz" yaz.
-3. Logo animasyonu (yaklasik 2,35 sn, bir kez): kalsin mi, kisalsin mi? Android TWA zaten kendi acilis ekranini gosteriyorsa cift acilis olur mu? Emin degilsen soyle.
-4. Zamanlama: 4 Aralik basvurusundan once mi (7 gun kaldi), sonra mi? Risk ne?
+1. Yalniz Aile etiketi mi, TMDB certification suzgeci (certification_country + certification.lte) mi, ikisi birden mi, hicbiri mi? Certification secersen: sinifi girilmemis filmlere (ozellikle Turk filmleri) ne olur, begeni-onerileri yolu (recommendations) bunu nasil suzer? TR sinif verisinin dolulugunu bilmiyorsan "emin degilim" yaz.
+2. Yalniz Aile kuraliyla kaybedilecek, ailece izlenebilir ama Aile etiketi olmayan iyi film ornegi var mi? Emin olmadigin ornegi isaretle. Aile etiketli olup 45+ ebeveynin kucuk cocukla rahatsiz olacagi ornek var mi?
+3. Aile modunda ruh halinin havuzu degistirmemesi ve sabit "neden" cumlesi gercek bir dert mi, yoksa birak mi? Duzelteceksen en kucuk degisiklik ne (cikarma da olur)?
+4. 4 Aralik basvurusuna 4 gun kala yapilmali mi? Risk ne?
 
 Not: kisa, en fazla 5 madde, veriyle itiraz et, ilkeyi bozma. Kaynaksiz iddiayi "kaynaksiz" diye isaretle.
