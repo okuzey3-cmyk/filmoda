@@ -588,6 +588,8 @@ function oneri(o){
       if(!f.poster_path||f.adult||gor[f.id]||kid[f.id])return false;
       if(!f.release_date||f.release_date>bugun)return false;
       if((f.genre_ids||[]).some(function(g){return yasakG.indexOf(g)>=0}))return false;
+      /* aile: hangi yoldan gelirse gelsin yalnizca Aile ya da Animasyon etiketli filmler */
+      if(S.kim==="aile"&&!(f.genre_ids||[]).some(function(g){return g===10751||g===16}))return false;
       if(seenKontrol&&S.seen.indexOf(f.id)>=0)return false;
       return true;
     }
