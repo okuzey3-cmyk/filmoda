@@ -198,6 +198,9 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;st
 @media (prefers-reduced-motion:reduce){.cta.cag{animation:none}}
 .plk{font-size:13px;color:var(--muted);margin:2px 0 6px}
 .plat span.ab{background:rgba(224,138,158,.18);color:var(--text,#EFE8EC);font-weight:600}
+.plat a.yt{display:inline-flex;align-items:center;gap:7px;padding:6px 13px 6px 10px;border-radius:10px;background:rgba(224,138,158,.18);color:var(--text,#EFE8EC);font-weight:600;font-size:14px;text-decoration:none;border:1px solid rgba(224,138,158,.45)}
+.plat a.yt i{width:0;height:0;border-left:8px solid var(--accent,#E08A9E);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.plat a.yt small{font-weight:400;color:var(--muted);font-size:13px}
 .row .pl{font-size:13px;margin-top:4px;color:var(--muted)}
 .row .pl b{color:#E08A9E;font-weight:600}
 .row .pl i{font-style:normal;color:#E3B76F}
@@ -536,6 +539,8 @@ function skorla(f,ctx){
   var sh=T.shown[f.id];if(sh)s-=.35*Math.exp(-((ctx.now-sh)/GUN)/12);
   /* Turkce ozeti olmayan filmler geriye: detayda Turkce aciklama gorunsun */
   if(!f.overview)s-=.3;
+  /* "Sadece ucretsiz": Turkiye'de herkesin acabildigi YouTube resmi kanallari one ciksin */
+  if(UC&&f._yt)s+=.15;
   var rj=T.rej[f.id];if(rj&&ctx.now-rj<45*GUN)s-=.5;
   return s;
 }
@@ -559,6 +564,7 @@ function sec(pool,n,ctx,keep){
 function neden(f,i,ctx){
   if(f._kesif)return "Alışkın olmadığın bir tat: küçük bir sürpriz.";
   if(f._b)return "Beğendiğin "+f._b+" filmini sevenlere de gidiyor.";
+  if(f._yt&&YTK&&YTK.m[f.id])return "Üyelik gerekmez: "+YTK.m[f.id].k+"'in resmi YouTube kanalında ücretsiz.";
   if(f._l2n)return f._l2n;
   if(f._pers>.72&&ctx.prof.lam>.1)return "Zevkine yakın görünüyor.";
   if(f._gem)return "Az bilinen, ama çok sevilen bir film.";
@@ -593,6 +599,8 @@ function havuz(){
     getir({sort_by:"vote_average.desc","vote_count.gte":"800","vote_count.lte":"5000","vote_average.gte":"7.3"},8),
     getir({with_original_language:"tr",sort_by:"popularity.desc","vote_count.gte":"200","vote_average.gte":"7"},3)
   ];
+  /* uyelik yoksa ya da platform secilmediyse: resmi YouTube kanallarindaki ucretsiz filmler de aday */
+  if(UC||!ePF().length)isler.push(ytHavuz(gen,max));
   /* iki kisi: her iki ruh halinden birer tur iceren filmler (Komedi+Romantik gibi) */
   if(S.mood2){
     var PA=m.g.split("|"),PB=moodOf(S.mood2).g.split("|"),pairs=[];
@@ -633,7 +641,7 @@ function havuz(){
     if(deneme>0&&hata>=deneme)throw new Error("ag");
     var map={},out=[];
     parts.forEach(function(arr){arr.forEach(function(f){
-      if(map[f.id]){if(f._b&&!map[f.id]._b)map[f.id]._b=f._b;return}
+      if(map[f.id]){if(f._b&&!map[f.id]._b)map[f.id]._b=f._b;if(f._yt)map[f.id]._yt=1;return}
       map[f.id]=f;out.push(f)})});
     return out;
   });
@@ -946,14 +954,37 @@ $("rail").addEventListener("scroll",function(){
   [].forEach.call($("dots").children,function(d,i){d.className=i===best?"on":""});
 });
 
+/* YouTube: film sahibi resmi kanallardaki ucretsiz tam filmler (yt.json her gece yenilenir) */
+var YTK=null,YTP=null;
+function ytYukle(){
+  if(YTP)return YTP;
+  YTP=fetch("yt.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+    var m={};(d.f||[]).forEach(function(x){m[x[0]]={v:x[1],k:d.k[x[2]],f:{id:x[0],title:x[3],poster_path:x[4],genre_ids:x[5],vote_average:x[6],vote_count:x[7],release_date:x[8],popularity:x[9],_dk:x[10],overview:x[11]?" ":"",original_language:"tr"}}});
+    YTK={m:m};return YTK}).catch(function(){YTP=null;return null});
+  return YTP;
+}
+function ytHavuz(gen,max){
+  return ytYukle().then(function(y){
+    if(!y)return [];var gs=String(gen).split("|").map(Number),out=[];
+    Object.keys(y.m).forEach(function(id){var f=y.m[id].f;
+      if(f.vote_count<10||f.vote_average<6)return;
+      if(max&&f._dk>max+10)return;
+      if(!f.genre_ids.some(function(g){return gs.indexOf(g)>=0}))return;
+      var c={};for(var k in f)c[k]=f[k];c._yt=1;out.push(c)});
+    return out;
+  }).catch(function(){return []});
+}
+ytYukle();
 /* Platformlar: Türkiye icin abonelik / kiralama / satin alma ayri ayri */
-function platAyir(wp){
+function platAyir(wp,id){
   var tr=(wp&&wp.results&&wp.results.TR)||null,o={ab:[],ki:[],sa:[],uc:[],link:tr&&tr.link||""};
-  if(!tr)return o;
+  var yk=id&&YTK&&YTK.m[id];
+  if(!tr){if(yk){o.uc.push("YouTube");o.ab.push("YouTube")}return o}
   function al(k,arr){(tr[k]||[]).sort(function(a,b){return (a.display_priority||0)-(b.display_priority||0)}).forEach(function(p){if(arr.indexOf(p.provider_name)<0)arr.push(p.provider_name)})}
   al("flatrate",o.ab);al("free",o.uc);al("ads",o.uc);o.uc=o.uc.filter(function(x){return o.ab.indexOf(x)<0});o.uc.forEach(function(x){o.ab.push(x)});al("rent",o.ki);al("buy",o.sa);
   o.ki=o.ki.filter(function(x){return o.ab.indexOf(x)<0});
   o.sa=o.sa.filter(function(x){return o.ab.indexOf(x)<0&&o.ki.indexOf(x)<0});
+  if(yk&&o.ab.indexOf("YouTube")<0){o.uc.unshift("YouTube");o.ab.unshift("YouTube")}
   return o;
 }
 /* Listedeki filmin platform kaydini guncelle; abonelikten kalkan/eklenen platformu not et */
@@ -963,6 +994,8 @@ function platKaydet(id,o){
     if(x.id!==id)return;
     /* pt: tum abonelik platformlari (karsilastirma icin); pl: ekranda gosterilen ilk 4 */
     var onceki=x.pt||x.pl,eksik=!x.pt&&x.pl&&x.pl.length>=4;
+    /* YouTube listesi henuz yuklenmediyse "platformdan kalkti" sanilmasin */
+    if(!YTK&&onceki&&onceki.indexOf("YouTube")>=0&&o.ab.indexOf("YouTube")<0)return;
     if(eksik){delete x.pn;delete x.pnt}
     if(x.pl&&x.pc){
       var gitti=onceki.filter(function(n){return o.ab.indexOf(n)<0});
@@ -986,7 +1019,7 @@ function platYenile(){
   function sonraki(){
     if(i>=eski.length){platSira=false;if(!$("v-liste").classList.contains("hide"))renderListe();return}
     var x=eski[i++];
-    tmdb("/movie/"+x.id+"/watch/providers").then(function(w){platKaydet(x.id,platAyir({results:w.results}))}).catch(function(){}).then(function(){setTimeout(sonraki,250)});
+    tmdb("/movie/"+x.id+"/watch/providers").then(function(w){platKaydet(x.id,platAyir({results:w.results},x.id))}).catch(function(){}).then(function(){setTimeout(sonraki,250)});
   }
   sonraki();
 }
@@ -1092,10 +1125,12 @@ function detay(d){
   var bg=d.backdrop_path||d.poster_path;
   hero.innerHTML="";
   if(bg){var im=new Image();im.alt="";im.src=IMG+"w780"+bg;im.onerror=function(){im.remove()};hero.appendChild(im)}
-  var po=platAyir(d["watch/providers"]);
+  var po=platAyir(d["watch/providers"],d.id),yk=YTK&&YTK.m[d.id];
   var names=po.ab.concat(po.ki,po.sa);
   platKaydet(d.id,po);
-  function satir(baslik,arr,cls){return arr.length?'<div class="plk">'+baslik+'</div><div class="plat">'+arr.map(function(n){return '<span'+(cls?' class="'+cls+'"':'')+'>'+esc(n)+'</span>'}).join("")+'</div>':""}
+  function satir(baslik,arr,cls){return arr.length?'<div class="plk">'+baslik+'</div><div class="plat">'+arr.map(function(n){
+    if(n==="YouTube"&&yk)return '<a class="yt" id="ytl" href="https://www.youtube.com/watch?v='+esc(yk.v)+'" target="_blank" rel="noopener"><i></i>YouTube <small>'+esc(yk.k)+'</small></a>';
+    return '<span'+(cls?' class="'+cls+'"':'')+'>'+esc(n)+'</span>'}).join("")+'</div>':""}
   var platHtml=names.length?satir("Ücretsiz izle (üyelik gerekmez)",po.uc,"ab")+satir("Üyeliğinle izle (ek ücret yok)",po.ab.filter(function(x){return po.uc.indexOf(x)<0}),"ab")+satir("Tek seferlik ücretle izle (genelde 48 saat)",po.ki)+satir("Ücretle satın al (hep senin olur)",po.sa):'<div class="plat"><span>Türkiye\'de şu an bir platformda görünmüyor</span></div>';
   var vids=(d.videos&&d.videos.results)||[];
   var tv=vids.filter(function(v){return v.site==="YouTube"&&v.type==="Trailer"});
@@ -1113,7 +1148,7 @@ function detay(d){
    (d._en?'<p class="ovn">Türkçe özeti yok, İngilizcesi:</p>':'')+'<p class="ov">'+(esc(d.overview)||"Bu film için özet bulunamadı.")+'</p>'+
    '<div class="label" style="margin-top:0">Nerede izlenir</div>'+
    platHtml+
-   '<div class="src">Az önce kontrol edildi · Kaynak: '+(po.link?'<a href="'+esc(po.link)+'" target="_blank" rel="noopener">JustWatch</a>':'JustWatch')+' (günlük güncellenir; izlemeden önce platformda da bakmanı öneririz)</div>'+
+   '<div class="src">Az önce kontrol edildi · Kaynak: '+(po.link?'<a href="'+esc(po.link)+'" target="_blank" rel="noopener">JustWatch</a>':'JustWatch')+(yk?' ve '+esc(yk.k)+'\'in resmi YouTube kanalı':'')+' (günlük güncellenir; izlemeden önce platformda da bakmanı öneririz)</div>'+
    '<div class="btns">'+(tvt?'<button id="fr">Fragmanı izle</button>':'<a href="'+link+'" target="_blank" rel="noopener">Fragmanı izle</a>')+'<button class="main" id="ad">'+(inL?"Listemde ✓":"Listeme ekle")+'</button></div>'+
    '<div class="btns soft"><button id="iz">'+(seen?"İzledim ✓":"İzledim")+'</button><button id="pa">Arkadaşına gönder</button></div>'+
    (it?(seen?'<div class="rx"><button class="chip" id="rb" aria-pressed="'+(it.r==="b")+'">Beğendim</button><button class="chip" id="rn" aria-pressed="'+(it.r==="n")+'">Beğenmedim</button></div>':'')+'<textarea class="note" id="nt" rows="2" maxlength="200" placeholder="Not ekle (örn. Bunu Ahmet önermişti)">'+esc(it.n||"")+'</textarea>':'')+
@@ -1528,7 +1563,7 @@ $("paylas").onclick=function(){
 })();
 
 buildChoices();
-setTimeout(platYenile,3000);
+setTimeout(function(){ytYukle().then(platYenile)},3000);
 /* ===== YENILIKLER TURU (v1.1): guncellemeden sonra bir kez, adim adim gosterir ===== */
 (function(){
   var SURUM="1.4",KEY="filmoda_yenilik";
