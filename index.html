@@ -854,8 +854,8 @@ function goster(){
   $("step1").classList.add("hide");$("step2").classList.remove("hide");window.scrollTo(0,0);
   $("rtitle").textContent=m.ad+".";
   var k=KIM.filter(function(x){return x.id===S.kim})[0].ad;
-  $("rsub").textContent="Bu akşam için üç seçim. "+k+", "+SURE.filter(function(x){return x.id===S.sure})[0].ad.toLowerCase()+".";
-  if(S.mode==="tek"){$("rtitle").textContent="Kararsız kalma.";$("rsub").textContent="Bu akşam için tek öneri. Beğenmezsen aşağıdan başkasını iste."}
+  $("rsub").textContent=Z().b+" için üç seçim. "+k+", "+SURE.filter(function(x){return x.id===S.sure})[0].ad.toLowerCase()+".";
+  if(S.mode==="tek"){$("rtitle").textContent="Kararsız kalma.";$("rsub").textContent=Z().b+" için tek öneri. Beğenmezsen aşağıdan başkasını iste."}
   if(S.mode==="davetli"&&S.mood2){$("rtitle").textContent="İkinizin ortak seçimi.";$("rsub").innerHTML='<span class="mps">'+moodPill("Arkadaşın",S.mood2)+moodPill("Sen",S.mood)+'</span>İkinize de uyan üç film.'}
   $("paylas").classList.add("hide");$("bvaz").classList.add("hide");
   hataSil();
@@ -1098,7 +1098,7 @@ function listedenAday(){
   if(!ad.length)return Promise.resolve(null);
   var x=pick(ad);
   var max=(SURE.filter(function(s){return s.id===S.sure})[0]||{}).max;
-  var f={id:x.id,title:x.t,poster_path:x.pp,release_date:(x.y||"")+"-01-01",vote_average:x.v,genre_ids:x.g,_listen:1,_why:"Listene eklemiştin, bu akşama uyuyor."};
+  var f={id:x.id,title:x.t,poster_path:x.pp,release_date:(x.y||"")+"-01-01",vote_average:x.v,genre_ids:x.g,_listen:1,_why:"Listene eklemiştin, "+Z().y+" uyuyor."};
   if(!max)return Promise.resolve(f);
   return detayGetir(x.id).then(function(d){return (d.runtime&&d.runtime<=max)?f:null}).catch(function(){return null});
 }
@@ -1185,7 +1185,7 @@ function kartCiz(d){
   x.fillStyle="#16111A";x.fillRect(0,0,W,H);
   var g=x.createRadialGradient(W*0.8,H*0.12,40,W*0.8,H*0.12,820);g.addColorStop(0,"rgba(224,138,158,0.38)");g.addColorStop(1,"rgba(22,17,26,0)");x.fillStyle=g;x.fillRect(0,0,W,H);
   var F='"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif';
-  x.textBaseline="alphabetic";x.fillStyle="#E08A9E";x.font="600 40px "+F;x.fillText("Bu akşam Filmoda'nın seçtiği film",90,200);
+  x.textBaseline="alphabetic";x.fillStyle="#E08A9E";x.font="600 40px "+F;x.fillText(Z().b+" Filmoda'nın seçtiği film",90,200);
   x.fillStyle="#EFE8EC";x.font="800 112px "+F;
   var words=(d.title||"").split(" "),lines=[],cur="";
   words.forEach(function(w){var t=cur?cur+" "+w:w;if(x.measureText(t).width>W-180&&cur){lines.push(cur);cur=w}else cur=t});
@@ -1209,7 +1209,7 @@ function kartCiz(d){
   return c;
 }
 function paylas(d,names){
-  var metin='Bu akşam "'+d.title+'" izleyelim mi? '+SITE+'?f='+d.id;
+  var metin=Z().b+' "'+d.title+'" izleyelim mi? '+SITE+'?f='+d.id;
   /* WhatsApp resimle gelen metni dusuruyor: mesaji once panoya al, kullanici resmin altina yapistirsin */
   try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(metin).then(function(){
     var pb=$("pa");if(pb){var o=pb.textContent;pb.textContent="Link kopyalandı";setTimeout(function(){pb.textContent=o},2600)}
@@ -1493,11 +1493,16 @@ function secimSifirla(){
   [].forEach.call(document.querySelectorAll("#step1 [aria-pressed]"),function(x){x.setAttribute("aria-pressed","false")});
   varsayilanSure();check();
 }
+/* Saate gore zaman kelimesi: gunduz "Bugun", aksam "Bu aksam", gece "Bu gece" */
+function Z(){var h=new Date().getHours();return h>=5&&h<17?{b:"Bugün",y:"bugüne"}:h>=17&&h<22?{b:"Bu akşam",y:"bu akşama"}:{b:"Bu gece",y:"bu geceye"}}
+var SELAMLAR=["Bugün nasılsın?","Bu akşam nasılsın?","Bu gece nasılsın?"];
+function selamYaz(){var e=$("h1a");if(e&&SELAMLAR.indexOf(e.textContent)>=0)e.textContent=Z().b+" nasılsın?"}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)selamYaz()});
 function modSifirla(){
   var dual=dualMod();
   S.mode=null;S.mood2=null;S.davet=null;S.davetPF=null;S.davetGor=null;
   $("step1").classList.remove("dual");
-  $("h1a").textContent="Bu akşam nasılsın?";$("suba").textContent="Birkaç şey söyle, sana üç film seçelim.";
+  $("h1a").textContent=Z().b+" nasılsın?";$("suba").textContent="Birkaç şey söyle, sana üç film seçelim.";
   $("go").textContent="Filmleri getir";$("bvaz").classList.add("hide");$("bmsg").classList.add("hide");
   if(dual)secimSifirla();
   if(S.onceki){S.mood=S.onceki.mood;S.sure=S.onceki.sure;S.kim=S.onceki.kim;S.onceki=null;check()}
@@ -1512,7 +1517,7 @@ function davetLink(){
   return u;
 }
 function davetGonder(){
-  var link=davetLink(),metin="Bu akşam birlikte film seçelim. Önce sen nasıl olduğunu söyle:";
+  var link=davetLink(),metin=Z().b+" birlikte film seçelim. Önce sen nasıl olduğunu söyle:";
   var msg=$("bmsg");msg.classList.remove("hide");
   function kopya(){
     try{navigator.clipboard.writeText(metin+" "+link).then(function(){msg.textContent="Bağlantı kopyalandı. Arkadaşına yapıştırıp gönder."},function(){msg.textContent=link})}
@@ -1562,6 +1567,7 @@ $("paylas").onclick=function(){
   }catch(e){}
 })();
 
+selamYaz();
 buildChoices();
 setTimeout(function(){ytYukle().then(platYenile)},3000);
 /* ===== YENILIKLER TURU (v1.1): guncellemeden sonra bir kez, adim adim gosterir ===== */
