@@ -504,7 +504,7 @@ function tSave(){
   try{localStorage.setItem(TASTE_KEY,JSON.stringify(T))}catch(e){}
 }
 var MW={
- sakin:{10751:.9,16:.7,10749:.8,14:.7,35:.4,18:.3,10402:.5,12:.3,53:-.6,27:-1,80:-.5,10752:-.6,28:-.3,9648:-.2},
+ sakin:{10751:.9,16:.7,10749:.8,14:.6,35:.4,18:.3,10402:.5,12:.1,53:-.6,27:-1,80:-.5,10752:-1,28:-.8,9648:-.2},
  neseli:{35:1,12:.6,16:.5,10751:.5,10402:.4,10749:.3,14:.3,28:.2,18:-.4,27:-.8,53:-.4,10752:-.6,80:-.3},
  duygusal:{18:1,10749:.8,10402:.4,36:.4,10751:.3,16:.2,35:.1,27:-.8,28:-.3,53:-.2,878:-.1},
  heyecan:{28:1,53:1,9648:.6,12:.6,80:.5,878:.4,27:.2,10752:.3,10751:-.7,10749:-.5,16:-.5,35:-.2,10402:-.5},
@@ -862,6 +862,13 @@ var uyariT=null;
 function uyariSil(){clearTimeout(uyariT);var u=$("uyari");if(u)u.remove()}
 function uyari(m){uyariSil();var u=el("div","uyari",esc(m));u.id="uyari";u.setAttribute("role","alert");document.body.appendChild(u);uyariT=setTimeout(uyariSil,4000)}
 var gosterNo=0; /* yalnizca en son istenen sonuclari ciz: gec gelen eski cevap yok sayilir */
+/* Secili platformlarda/ucretsizde film cikmazsa: ayarlari degistirmeden bir kezlik tum platformlardan */
+var HEPSI=null;
+function hepsindenBak(){
+  var eU=UC,eP=PF.slice();UC=false;PF=[];
+  HEPSI=function(){UC=eU;PF=eP};
+  goster();
+}
 function goster(){
   var no=++gosterNo;uyariSil();
   (S.cur||[]).forEach(function(c){if(!(S.opened&&S.opened[c.id]))sinyal("sk",c.genre_ids,c.id)});S.cur=[];
@@ -942,10 +949,13 @@ function goster(){
   }).then(function(list){
     if(no!==gosterNo)return;
     $("again").disabled=false;rail.innerHTML="";
-    if(!list.length){rail.appendChild(el("div","msg",UC?"Ücretsiz yerlerde bu seçimlere uyan film bulamadık. Süreyi ya da ruh halini değiştirip tekrar dene.":PF.length?"Seçtiğin platformlarda bu seçimlere uyan film bulamadık. Süreyi, ruh halini ya da platformlarını değiştirip tekrar dene.":"Bu seçimlere uyan film bulamadık. Süreyi ya da ruh halini değiştirip tekrar dene."));return}
+    if(!list.length){var mg=el("div","msg",UC?"Ücretsiz yerlerde bu seçimlere uyan film bulamadık. Süreyi ya da ruh halini değiştirip tekrar dene.":PF.length?"Seçtiğin platformlarda bu seçimlere uyan film bulamadık. Süreyi, ruh halini ya da platformlarını değiştirip tekrar dene.":"Bu seçimlere uyan film bulamadık. Süreyi ya da ruh halini değiştirip tekrar dene.");rail.appendChild(mg);
+      if(PF.length||UC){var hb=el("button","onc","Bir kez tüm platformlardan bak");hb.style.margin="14px auto 0";hb.onclick=hepsindenBak;mg.appendChild(hb)}
+      if(HEPSI){HEPSI();HEPSI=null}return}
     list.forEach(function(f){S.seen.push(f.id)});
     if(S.mode==="tek")list=list.slice(0,1);
     if(S.mode==="davetli"&&S.mood2){var ORT=["İkinizin de havasına uyuyor.","İkinizi ortada buluşturur.","Tartışmayı bitirecek seçim."];list.forEach(function(f,i){if(!f._ortak)f._why=ORT[i%3]});$("paylas").classList.remove("hide")}
+    if(HEPSI){HEPSI();HEPSI=null;$("rsub").textContent="Senin platformlarında uygun film yoktu; bu sefer tüm platformlardan seçtik."}
     gosterildi(list);
     ciz(list);
     if(onc&&!hazir){ONC=onc;$("onc").textContent=onc.length>1?"← Önceki üç filme dön":"← Önceki filme dön";$("onc").classList.remove("hide");oncT=setTimeout(oncGizle,10000)}
@@ -954,6 +964,7 @@ function goster(){
     setTimeout(function(){seriAyikla(no)},900);
     if(S.seen.length>30)S.seen=S.seen.slice(-12);
   }).catch(function(){
+    if(HEPSI){HEPSI();HEPSI=null}
     if(no!==gosterNo)return;
     $("again").disabled=false;rail.innerHTML="";$("dots").innerHTML="";hataSil();
     var son=null;try{son=JSON.parse(localStorage.getItem("filmoda_son")||"null")}catch(e){}
