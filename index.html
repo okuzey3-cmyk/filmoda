@@ -537,7 +537,7 @@ function havuz(){
   var m=moodOf(S.mood),max=SURE.filter(function(s){return s.id===S.sure})[0].max,kim=S.kim;
   var gen=m.g;
   if(S.mood2){var m2=moodOf(S.mood2),u=[];m.g.split("|").concat(m2.g.split("|")).forEach(function(x){if(u.indexOf(x)<0)u.push(x)});gen=u.join("|")}
-  if(kim==="aile")gen="10751|16";else if(kim==="arkadas")gen=m.g+"|35|28|12";
+  if(kim==="aile")gen="10751";else if(kim==="arkadas")gen=m.g+"|35|28|12";
   var V={tek:700,iki:1500,arkadas:2500,aile:800}[kim]||1000;
   var yasak=kim==="aile"?"27,10770,80,10752":(S.mood==="neseli"||S.mood2==="neseli")?"27,10770,10752":"27,10770";
   var base={include_adult:"false",without_genres:yasak,with_genres:gen};
@@ -617,7 +617,7 @@ function oneri(o){
       if(!f.release_date||f.release_date>bugun)return false;
       if((f.genre_ids||[]).some(function(g){return yasakG.indexOf(g)>=0}))return false;
       /* aile: hangi yoldan gelirse gelsin yalnizca Aile ya da Animasyon etiketli filmler */
-      if(S.kim==="aile"&&!(f.genre_ids||[]).some(function(g){return g===10751||g===16}))return false;
+      if(S.kim==="aile"&&(f.genre_ids||[]).indexOf(10751)<0)return false;
       if(seenKontrol&&S.seen.indexOf(f.id)>=0)return false;
       return true;
     }
@@ -784,7 +784,7 @@ function paramsBasit(){
   var m=moodOf(S.mood),max=SURE.filter(function(s){return s.id===S.sure})[0].max;
   var p={sort_by:"popularity.desc","vote_count.gte":"1500","vote_average.gte":"7",include_adult:"false",without_genres:"27,10770",with_genres:m.g,page:String(1+Math.floor(Math.random()*8))};
   if(max)p["with_runtime.lte"]=String(max);
-  if(S.kim==="aile"){p.with_genres="10751|16";p["vote_count.gte"]="800"}
+  if(S.kim==="aile"){p.with_genres="10751";p["vote_count.gte"]="800"}
   else if(S.kim==="iki"){p["vote_average.gte"]="7.3"}
   else if(S.kim==="arkadas"){p.with_genres=m.g+"|35|28|12";p["vote_count.gte"]="2500"}
   else if(S.kim==="tek"){p["vote_count.gte"]="700"}
@@ -1012,7 +1012,7 @@ function listedenAday(){
     var g=x.g||[];
     if(!g.length||!g.some(function(z){return mg.indexOf(z)>=0}))return false;
     if(g.some(function(z){return yasakG.indexOf(z)>=0}))return false;
-    if(S.kim==="aile"&&!g.some(function(z){return z===10751||z===16}))return false;
+    if(S.kim==="aile"&&g.indexOf(10751)<0)return false;
     if(S.seen.indexOf(x.id)>=0)return false;
     var sh=T.shown[x.id];if(sh&&now-sh<4*GUN)return false;
     if(pfn&&!(x.pt||x.pl||[]).some(function(n){n=String(n).toLowerCase();return pfn.some(function(p){var k=p==="TV+"?"tv+":p.toLowerCase().replace("+","").split(" ")[0];return k==="tv+"?n==="tv+":n.indexOf(k)>=0})}))return false;
