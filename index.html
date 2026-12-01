@@ -370,7 +370,7 @@ var NEDEN={
 
 var S={mood:null,mood2:null,mode:null,davet:null,sure:null,kim:null,seen:[],cur:[]};
 /* Platformlarim: Turkiye'de abonelikle izleyebildigin servisler (TMDB/JustWatch verisi) */
-var PLATS=[{id:8,ad:"Netflix"},{id:119,ad:"Prime Video"},{id:337,ad:"Disney+"},{id:1899,ad:"HBO Max"},{id:1904,ad:"TV+"},{id:11,ad:"MUBI"}];
+var PLATS=[{id:8,ad:"Netflix"},{id:119,ad:"Prime Video"},{id:337,ad:"Disney+"},{id:1899,ad:"HBO Max"},{id:1904,ad:"TV+"},{id:11,ad:"MUBI"},{id:1826,ad:"TOD"},{id:188,ad:"YouTube Premium"}];
 var PF=[];try{var pq=JSON.parse(localStorage.getItem("filmoda_plat")||"[]");if(Array.isArray(pq))PF=pq.filter(function(x){return PLATS.some(function(p){return p.id===x})})}catch(e){}
 function pfKaydet(){try{localStorage.setItem("filmoda_plat",JSON.stringify(PF))}catch(e){}}
 /* Sadece ucretsiz: ucretli uyeligi olmayanlar icin (tabii, puhutv gibi ucretsiz/reklamli yerler) */
