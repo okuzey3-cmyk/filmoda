@@ -861,7 +861,7 @@ function goster(){
   hataSil();
   var g=$("glow");g.style.setProperty("--g",(S.mode==="davetli"&&S.mood2)?"color-mix(in srgb,"+m.c+" 50%,"+moodOf(S.mood2).c+")":m.c);g.classList.add("on");
   var rail=$("rail");rail.innerHTML="";$("dots").innerHTML="";rail.classList.toggle("tek",S.mode==="tek");$("dots").style.display=S.mode==="tek"?"none":"";
-  rail.appendChild(el("div","skeleton"));rail.appendChild(el("div","skeleton"));
+  rail.appendChild(el("div","skeleton"));if(S.mode!=="tek")rail.appendChild(el("div","skeleton"));
   $("again").disabled=true;
   function sonKaydet(){try{localStorage.setItem("filmoda_son",JSON.stringify({mood:S.mood,list:S.cur}))}catch(e){}}
   function kart(f,i){
@@ -932,7 +932,7 @@ function goster(){
     if(S.mode==="davetli"&&S.mood2){var ORT=["İkinizin de havasına uyuyor.","İkinizi ortada buluşturur.","Tartışmayı bitirecek seçim."];list.forEach(function(f,i){f._why=ORT[i%3]});$("paylas").classList.remove("hide")}
     gosterildi(list);
     ciz(list);
-    if(onc&&!hazir){ONC=onc;$("onc").classList.remove("hide");oncT=setTimeout(oncGizle,10000)}
+    if(onc&&!hazir){ONC=onc;$("onc").textContent=onc.length>1?"← Önceki üç filme dön":"← Önceki filme dön";$("onc").classList.remove("hide");oncT=setTimeout(oncGizle,10000)}
     sonKaydet();
     onceYukle(list);
     setTimeout(function(){seriAyikla(no)},900);
