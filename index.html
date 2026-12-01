@@ -613,8 +613,9 @@ function havuz(){
     getir({sort_by:"vote_average.desc","vote_count.gte":"800","vote_count.lte":"5000","vote_average.gte":"7.3"},8),
     getir({with_original_language:"tr",sort_by:"popularity.desc","vote_count.gte":"200","vote_average.gte":"7"},3)
   ];
-  /* uyelik yoksa ya da platform secilmediyse: resmi YouTube kanallarindaki ucretsiz filmler de aday */
-  if(UC||!ePF().length)isler.push(ytHavuz(gen,max));
+  /* uyelik yoksa, platform secilmediyse ya da YouTube Premium seciliyse: resmi YouTube kanallarindaki
+     tam filmler de aday (Premium'la reklamsiz izlenir; TMDB'de Premium'un kendi katalogu cok kucuk) */
+  if(UC||!ePF().length||ePF().indexOf(188)>=0)isler.push(ytHavuz(gen,max));
   /* iki kisi: her iki ruh halinden birer tur iceren filmler (Komedi+Romantik gibi) */
   if(S.mood2){
     var PA=m.g.split("|"),PB=moodOf(S.mood2).g.split("|"),pairs=[];
