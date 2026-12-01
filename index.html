@@ -165,6 +165,7 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;st
 .sheet h2{font-size:28px;line-height:1.1;margin-bottom:8px}
 .seri{font-size:14px;color:var(--muted);margin:8px 4px 0;line-height:1.4}
 .seri:empty{display:none}
+.ovn{font-size:13px;color:var(--muted);margin:14px 0 -6px}
 .orj{font-size:14px;color:var(--muted);margin:2px 4px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .onc{display:block;margin:2px auto 10px;padding:8px 14px;border-radius:999px;background:none;border:0;color:var(--accent);font-weight:600;font-size:15px;transition:opacity .4s}
 .onc.git{opacity:0;pointer-events:none}
@@ -533,6 +534,8 @@ function skorla(f,ctx){
   var s=base*(1-ctx.prof.lam)+pers*ctx.prof.lam;
   if(ctx.l2)s+=.30*Math.min(1,L2.n/8)*l2Bonus(f);
   var sh=T.shown[f.id];if(sh)s-=.35*Math.exp(-((ctx.now-sh)/GUN)/12);
+  /* Turkce ozeti olmayan filmler geriye: detayda Turkce aciklama gorunsun */
+  if(!f.overview)s-=.3;
   var rj=T.rej[f.id];if(rj&&ctx.now-rj<45*GUN)s-=.5;
   return s;
 }
@@ -1077,7 +1080,7 @@ function ac(f){
   if(!(history.state&&history.state.sheet))history.pushState({sheet:1},"");
   detayGetir(f.id).then(function(d){
     try{ozellik(d);l2Save();ogren(f,.3,d)}catch(e){}
-    return (d.overview?Promise.resolve(d):fetch(API+"/movie/"+f.id+"?language=en-US&api_key="+KEY).then(function(r){return r.json()}).then(function(e){d.overview=e.overview||"";return d})).then(function(x){if(no===acNo)detay(x)});
+    return (d.overview?Promise.resolve(d):fetch(API+"/movie/"+f.id+"?language=en-US&api_key="+KEY).then(function(r){return r.json()}).then(function(e){d.overview=e.overview||"";d._en=!!e.overview;return d})).then(function(x){if(no===acNo)detay(x)});
   }).catch(function(){
     if(no!==acNo)return;
     var b=sh.querySelector(".sbody p.ov");if(b)b.textContent="Ayrıntılar yüklenemedi. İnternet bağlantını kontrol et.";
@@ -1107,7 +1110,7 @@ function detay(d){
    '<div class="meta" style="margin:0"><span style="color:var(--gold);font-weight:600">★ '+(d.vote_average||0).toFixed(1)+'</span><span>'+yil(d.release_date)+'</span>'+(d.runtime?'<span>'+sureText(d.runtime)+'</span>':'')+(d.runtime?'<span id="bit">'+bitis(d.runtime)+'</span>':'')+(dilAdi(d.original_language)?'<span id="dil">'+esc(dilAdi(d.original_language))+'</span>':'')+'</div>'+
    '<div class="seri" id="seri"></div>'+
    '<div class="genres">'+genres+'</div>'+
-   '<p class="ov">'+(esc(d.overview)||"Bu film için özet bulunamadı.")+'</p>'+
+   (d._en?'<p class="ovn">Türkçe özeti yok, İngilizcesi:</p>':'')+'<p class="ov">'+(esc(d.overview)||"Bu film için özet bulunamadı.")+'</p>'+
    '<div class="label" style="margin-top:0">Nerede izlenir</div>'+
    platHtml+
    '<div class="src">Az önce kontrol edildi · Kaynak: '+(po.link?'<a href="'+esc(po.link)+'" target="_blank" rel="noopener">JustWatch</a>':'JustWatch')+' (günlük güncellenir; izlemeden önce platformda da bakmanı öneririz)</div>'+
