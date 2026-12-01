@@ -1570,14 +1570,15 @@ function ara(){
   ]).then(function(res){
     var film=(res[0].results||[]).slice(0,20),pr=(res[1].results||[])[0];
     /* tam ad yazildiysa (Kemal Sunal) az bilinen kisi de olur; yarim ad icin taninmis olmali */
-    var oyuncu=pr&&qn2.length>=5&&(pr.known_for_department==="Acting"||pr.known_for_department==="Directing")&&(norm(pr.name)===qn2?pr.popularity>=1:pr.popularity>=8&&norm(pr.name).indexOf(qn2)>-1);
+    var oyuncu=pr&&qn2.length>=5&&(pr.known_for_department==="Acting"||pr.known_for_department==="Directing")&&(norm(pr.name)===qn2||pr.popularity>=8&&norm(pr.name).indexOf(qn2)>-1);
+    var tamAd=pr&&norm(pr.name)===qn2;
     return (oyuncu?tmdb("/person/"+pr.id+"/movie_credits",{}).catch(function(){return null}):Promise.resolve(null)).then(function(kr){
       if(n!==qn)return;
       box.innerHTML="";
       var liste=null;
       if(oyuncu&&kr){
         var seen={},hepsi=(pr.known_for_department==="Directing"?(kr.crew||[]).filter(function(c){return c.job==="Director"}):(kr.cast||[]));
-        liste=hepsi.filter(function(f){if(seen[f.id]||!f.poster_path||(f.vote_count||0)<300)return false;seen[f.id]=1;return true}).sort(function(a,c){return c.vote_count-a.vote_count}).slice(0,15);
+        liste=hepsi.filter(function(f){if(seen[f.id]||!f.poster_path||(f.vote_count||0)<(tamAd?20:300))return false;seen[f.id]=1;return true}).sort(function(a,c){return c.vote_count-a.vote_count}).slice(0,15);
       }
       if(liste&&liste.length){
         box.appendChild(el("div","label",esc(pr.name)+" filmleri"));
