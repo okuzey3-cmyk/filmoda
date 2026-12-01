@@ -41,10 +41,11 @@ h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.01em;text-w
 h1{font-size:34px;line-height:1.1;margin-bottom:6px}
 .sub{color:var(--muted);margin-bottom:22px}
 .label{font-size:14px;color:var(--muted);margin:22px 0 10px;font-weight:600;letter-spacing:.02em}
-.moods{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.moods{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .mood{--c:var(--accent);text-align:left;padding:16px;border-radius:20px;background:var(--surface);border:1.5px solid var(--line);min-height:96px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;transition:transform .15s,border-color .15s,background .15s}
 .mood:active{transform:scale(.98)}
 .mood b{font-family:var(--display);font-size:18px;font-weight:700;line-height:1.15}
+@media(max-width:350px){.mood{padding:13px 12px}.mood b{font-size:15px}}
 .mood span{font-size:14px;color:var(--muted)}
 .mood .dot{width:26px;height:26px;border-radius:50%;background:var(--c);opacity:.9;box-shadow:0 0 22px color-mix(in srgb,var(--c) 45%,transparent)}
 .mood[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--surface))}
@@ -1136,6 +1137,16 @@ function kisiDon(){
   $("q").value="";$("sonuc").innerHTML="";qn++;
   view(k.v);ac({id:k.id,title:k.title});
 }
+/* Birlikte modu: ikisinin de listesinde olan ve iki ruh haline de uyan film one gelir */
+function ortakAday(){
+  if(!S.davetListe||!S.davetListe.length||!S.mood||!S.mood2)return Promise.resolve(null);
+  var mg=String(moodOf(S.mood).g).split("|").concat(String(moodOf(S.mood2).g).split("|")).map(Number);
+  var gor=(S.davetGor||[]).concat(store.izlendi.map(function(x){return x.id}));
+  var ad=store.izlenecek.filter(function(x){var g=x.g||[];return S.davetListe.indexOf(x.id)>=0&&gor.indexOf(x.id)<0&&g.some(function(z){return mg.indexOf(z)>=0})&&!g.some(function(z){return z===27||z===10770})});
+  if(!ad.length)return Promise.resolve(null);
+  var x=pick(ad);
+  return Promise.resolve({id:x.id,title:x.t,poster_path:x.pp,release_date:(x.y||"")+"-01-01",vote_average:x.v,genre_ids:x.g,_ortak:1,_why:"İkinizin de listesinde."});
+}
 /* Listenden oneri: listendeki, bu ruh haline uyan bir film uc oneriden birine girer */
 function listedenAday(){
   if(UC||!S.mood||S.mode==="tek"||S.mode==="davetli"||S.mode==="davetci")return Promise.resolve(null);
@@ -1528,7 +1539,8 @@ function ara(){
     tmdb("/search/person",{query:q,include_adult:"false"}).catch(function(){return{results:[]}})
   ]).then(function(res){
     var film=(res[0].results||[]).slice(0,20),pr=(res[1].results||[])[0];
-    var oyuncu=pr&&qn2.length>=5&&pr.popularity>=8&&norm(pr.name).indexOf(qn2)>-1&&(pr.known_for_department==="Acting"||pr.known_for_department==="Directing");
+    /* tam ad yazildiysa (Kemal Sunal) az bilinen kisi de olur; yarim ad icin taninmis olmali */
+    var oyuncu=pr&&qn2.length>=5&&(pr.known_for_department==="Acting"||pr.known_for_department==="Directing")&&(norm(pr.name)===qn2?pr.popularity>=1:pr.popularity>=8&&norm(pr.name).indexOf(qn2)>-1);
     return (oyuncu?tmdb("/person/"+pr.id+"/movie_credits",{}).catch(function(){return null}):Promise.resolve(null)).then(function(kr){
       if(n!==qn)return;
       box.innerHTML="";
