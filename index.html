@@ -976,15 +976,21 @@ function ytHavuz(gen,max){
 }
 ytYukle();
 /* Platformlar: Türkiye icin abonelik / kiralama / satin alma ayri ayri */
+/* Platform adlari: Turkiye'deki kullanicinin tanidigi adlarla. "X Amazon Channel" = Prime Video icinde ayri ucretli kanal */
+var PAD={"Amazon Prime Video":"Prime Video","Amazon Video":"Prime Video","Disney Plus":"Disney+","Apple TV Store":"Apple TV","Apple TV Plus":"Apple TV+","TOD TV":"TOD","D-Smart Go":"D-Smart GO","MGM Plus":"MGM+","Netflix basic with Ads":"Netflix","Netflix Standard with Ads":"Netflix","Google Play Movies":"Google Play"};
+function kanalMi(n){return / Amazon Channel$/.test(String(n))}
+function pAd(n){n=String(n);if(kanalMi(n))n=n.replace(/ Amazon Channel$/,"");return PAD[n]||n}
+function pAdlar(a){var o=[];(a||[]).forEach(function(n){if(kanalMi(n))return;n=pAd(n);if(o.indexOf(n)<0)o.push(n)});return o}
 function platAyir(wp,id){
-  var tr=(wp&&wp.results&&wp.results.TR)||null,o={ab:[],ki:[],sa:[],uc:[],link:tr&&tr.link||""};
+  var tr=(wp&&wp.results&&wp.results.TR)||null,o={ab:[],ki:[],sa:[],uc:[],kn:[],link:tr&&tr.link||""};
   var yk=id&&YTK&&YTK.m[id];
   if(!tr){if(yk){o.uc.push("YouTube");o.ab.push("YouTube")}return o}
-  function al(k,arr){(tr[k]||[]).sort(function(a,b){return (a.display_priority||0)-(b.display_priority||0)}).forEach(function(p){if(arr.indexOf(p.provider_name)<0)arr.push(p.provider_name)})}
+  function al(k,arr){(tr[k]||[]).sort(function(a,b){return (a.display_priority||0)-(b.display_priority||0)}).forEach(function(p){var hedef=kanalMi(p.provider_name)?o.kn:arr,n=pAd(p.provider_name);if(hedef.indexOf(n)<0)hedef.push(n)})}
   al("flatrate",o.ab);al("free",o.uc);al("ads",o.uc);o.uc=o.uc.filter(function(x){return o.ab.indexOf(x)<0});o.uc.forEach(function(x){o.ab.push(x)});al("rent",o.ki);al("buy",o.sa);
   o.ki=o.ki.filter(function(x){return o.ab.indexOf(x)<0});
   o.sa=o.sa.filter(function(x){return o.ab.indexOf(x)<0&&o.ki.indexOf(x)<0});
   if(yk&&o.ab.indexOf("YouTube")<0){o.uc.unshift("YouTube");o.ab.unshift("YouTube")}
+  o.kn=o.kn.filter(function(x){return o.ab.indexOf(x)<0});
   return o;
 }
 /* Listedeki filmin platform kaydini guncelle; abonelikten kalkan/eklenen platformu not et */
@@ -993,7 +999,8 @@ function platKaydet(id,o){
   ["izlenecek","izlendi"].forEach(function(k){store[k].forEach(function(x){
     if(x.id!==id)return;
     /* pt: tum abonelik platformlari (karsilastirma icin); pl: ekranda gosterilen ilk 4 */
-    var onceki=x.pt||x.pl,eksik=!x.pt&&x.pl&&x.pl.length>=4;
+    var onceki=pAdlar(x.pt||x.pl),eksik=!x.pt&&x.pl&&x.pl.length>=4;
+    if(x.pg)x.pg=pAdlar(x.pg);if(x.pn)x.pn=pAdlar(x.pn);
     /* YouTube listesi henuz yuklenmediyse "platformdan kalkti" sanilmasin */
     if(!YTK&&onceki&&onceki.indexOf("YouTube")>=0&&o.ab.indexOf("YouTube")<0)return;
     if(eksik){delete x.pn;delete x.pnt}
@@ -1126,12 +1133,12 @@ function detay(d){
   hero.innerHTML="";
   if(bg){var im=new Image();im.alt="";im.src=IMG+"w780"+bg;im.onerror=function(){im.remove()};hero.appendChild(im)}
   var po=platAyir(d["watch/providers"],d.id),yk=YTK&&YTK.m[d.id];
-  var names=po.ab.concat(po.ki,po.sa);
+  var names=po.ab.concat(po.kn.map(function(n){return n+" (Prime Video kanalı)"}),po.ki,po.sa);
   platKaydet(d.id,po);
   function satir(baslik,arr,cls){return arr.length?'<div class="plk">'+baslik+'</div><div class="plat">'+arr.map(function(n){
     if(n==="YouTube"&&yk)return '<a class="yt" id="ytl" href="https://www.youtube.com/watch?v='+esc(yk.v)+'" target="_blank" rel="noopener"><i></i>YouTube <small>'+esc(yk.k)+'</small></a>';
     return '<span'+(cls?' class="'+cls+'"':'')+'>'+esc(n)+'</span>'}).join("")+'</div>':""}
-  var platHtml=names.length?satir("Ücretsiz izle (üyelik gerekmez)",po.uc,"ab")+satir("Üyeliğinle izle (ek ücret yok)",po.ab.filter(function(x){return po.uc.indexOf(x)<0}),"ab")+satir("Tek seferlik ücretle izle (genelde 48 saat)",po.ki)+satir("Ücretle satın al (hep senin olur)",po.sa):'<div class="plat"><span>Türkiye\'de şu an bir platformda görünmüyor</span></div>';
+  var platHtml=names.length?satir("Ücretsiz izle (üyelik gerekmez)",po.uc,"ab")+satir("Üyeliğinle izle (ek ücret yok)",po.ab.filter(function(x){return po.uc.indexOf(x)<0}),"ab")+satir("Prime Video içinde ek kanalla izle (kanal ücreti ayrı)",po.kn)+satir("Tek seferlik ücretle izle (genelde 48 saat)",po.ki)+satir("Ücretle satın al (hep senin olur)",po.sa):'<div class="plat"><span>Türkiye\'de şu an bir platformda görünmüyor</span></div>';
   var vids=(d.videos&&d.videos.results)||[];
   var tv=vids.filter(function(v){return v.site==="YouTube"&&v.type==="Trailer"});
   var tvt=tv.filter(function(v){return v.iso_639_1==="tr"})[0]||tv[0]||vids.filter(function(v){return v.site==="YouTube"})[0];
@@ -1380,8 +1387,8 @@ function renderListe(){
 function platSatir(f){
   if(!f.pc)return "";
   var h='<div class="pl">';
-  if(f.pg&&f.pg.length&&Date.now()-(f.pgt||0)<30*86400000)h+='<i>Platformdan kalktı: '+esc(f.pg.join(", "))+'. </i>';
-  if(f.pl&&f.pl.length)h+='<b>'+esc(f.pl.join(" · "))+'</b>'+(f.pn&&f.pn.length&&Date.now()-(f.pnt||0)<14*86400000?' <i>(yeni eklendi)</i>':'');
+  if(f.pg&&f.pg.length&&Date.now()-(f.pgt||0)<30*86400000)h+='<i>Platformdan kalktı: '+esc(pAdlar(f.pg).join(", "))+'. </i>';
+  if(f.pl&&f.pl.length)h+='<b>'+esc(pAdlar(f.pl).join(" · "))+'</b>'+(f.pn&&f.pn.length&&Date.now()-(f.pnt||0)<14*86400000?' <i>(yeni eklendi)</i>':'');
   else h+=f.pk?'Ücretli izlenebiliyor':'Şu an bir platformda yok';
   return h+' · '+zamanYazi(f.pc)+'</div>';
 }
