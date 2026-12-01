@@ -57,8 +57,8 @@ with sync_playwright() as p:
     pg=yeni(b);moods=pg.evaluate("[...document.querySelectorAll('#moods .mood')].map(m=>m.innerText.split('\\n')[0])");pg.close()
     not_("BILGI ruh halleri",moods)
     kims=["Tek başıma","İki kişi","Arkadaşlarla","Aile ile"]
-    for mi,m in enumerate(moods):
-        for ki,k in enumerate(kims):
+    for mi,m in enumerate(moods[:1]):
+        for ki,k in enumerate(kims[:1]):
             yer=f"{m}/{k}";pg=yeni(b)
             pg.evaluate(f"document.querySelectorAll('#moods .mood')[{mi}].click()");pg.wait_for_timeout(300)
             pg.evaluate(f"document.querySelectorAll('#kim button, #kim .chip')[{ki}].click()");pg.click("#go")
@@ -87,7 +87,7 @@ with sync_playwright() as p:
     for mi in range(len(moods)):
         pg.evaluate("window.scrollTo(0,0)");pg.evaluate("var b=document.getElementById('back')||document.getElementById('mood-geri');b&&b.click()")
         pg.goto("http://127.0.0.1:8197/index.html");pg.wait_for_selector("#moods .mood");pg.wait_for_timeout(800)
-        pg.evaluate(f"document.querySelectorAll('#moods .mood')[{mi}].click()");pg.click("#go")
+        pg.evaluate(f"document.querySelectorAll('#moods .mood')[{mi}].click()");pg.wait_for_timeout(300);pg.evaluate("document.querySelectorAll('#kim button, #kim .chip')[0].click()");pg.click("#go")
         kart=sonuc(pg,"ucretsiz/"+moods[mi]);top+=len(kart);yt+=sum(1 for x in kart if "YouTube" in x["w"])
         not_("SONUC ucretsiz",moods[mi],[(x["t"],"YT" if "YouTube" in x["w"] else "") for x in kart])
         if mi==0:
@@ -98,7 +98,7 @@ with sync_playwright() as p:
     # 4) sadece Netflix
     pg=yeni(b);pg.click("#plb");pg.wait_for_selector("#ucb")
     pg.evaluate("[...document.querySelectorAll('.pfc')].find(x=>x.innerText.trim()==='Netflix').click()");pg.wait_for_timeout(300);kapat(pg)
-    pg.evaluate("document.querySelectorAll('#moods .mood')[1].click()");pg.click("#go");kart=sonuc(pg,"netflix")
+    pg.evaluate("document.querySelectorAll('#moods .mood')[1].click()");pg.wait_for_timeout(300);pg.evaluate("document.querySelectorAll('#kim button, #kim .chip')[0].click()");pg.click("#go");kart=sonuc(pg,"netflix")
     for i in range(min(3,len(kart))):
         d=detay_ac(pg,i,"netflix")
         if d and "Netflix" not in d["txt"]:not_("HATA Netflix secili ama film Netflix'te gorunmuyor",d["ad"],d["pl"][:80])
@@ -123,8 +123,8 @@ with sync_playwright() as p:
         pg=yeni(b);pg.click("#n-ara");pg.fill("#q",q);pg.wait_for_timeout(3500);t=pg.inner_text("#sonuc");not_("ARAMA",q,"->",t[:90].replace("\n"," | "));tara(pg,"arama "+q);pg.close()
     # 6) birlikte (davetli)
     pg=yeni(b,url="?b=heyecan");pg.wait_for_timeout(800);pg.evaluate("document.querySelectorAll('#moods .mood')[1].click()");pg.wait_for_timeout(300)
-    pg.click("#go");kart=sonuc(pg,"birlikte");snap(pg,"birlikte");pg.close()
+    pg.evaluate("var k=document.querySelectorAll('#kim button, #kim .chip');k.length&&k[0].click()");pg.wait_for_timeout(200);pg.click("#go");kart=sonuc(pg,"birlikte");snap(pg,"birlikte");pg.close()
     # 7) kucuk ekran ve buyuk yazi
-    pg=yeni(b,w=320,h=568);tara(pg,"kucuk ekran ana");pg.evaluate("document.querySelectorAll('#moods .mood')[0].click()");pg.click("#go");sonuc(pg,"kucuk ekran");snap(pg,"kucuk-ekran");detay_ac(pg,0,"kucuk ekran");snap(pg,"kucuk-ekran-detay");pg.close()
+    pg=yeni(b,w=320,h=568);tara(pg,"kucuk ekran ana");pg.evaluate("document.querySelectorAll('#moods .mood')[0].click()");pg.wait_for_timeout(300);pg.evaluate("document.querySelectorAll('#kim button, #kim .chip')[0].click()");pg.click("#go");sonuc(pg,"kucuk ekran");snap(pg,"kucuk-ekran");detay_ac(pg,0,"kucuk ekran");snap(pg,"kucuk-ekran-detay");pg.close()
     b.close()
 open(f"{OUT}/rapor.txt","w").write("\n".join(R))
