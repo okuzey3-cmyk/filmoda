@@ -1,0 +1,10 @@
+BILGI ruh halleri ['Dinlenmek istiyorum', 'Neşeli hissediyorum', 'Duygusalım', 'Heyecan istiyorum', 'Düşünmek istiyorum']
+SONUC Dinlenmek istiyorum/Tek başıma ['Yüzüklerin Efendisi: Kralın Dönüşü', 'Şahane Hayat', 'Klaus - Sihirli Plan']
+ARAMA Kemal Sunal -> Bu isimle film bulunamadı.
+ARAMA Hababam -> Hababam Rock | ★ 7.1 | 2003 | Hababam Sınıfı | ★ 8.0 | 1975 | Hababam Sınıfı Tatilde | ★ 7.6 | 1977 | Hababa
+ARAMA Adam Sandler -> Adam Sandler: Love You | ★ 6.2 | 2024 | Adam Sandler: 100% Fresh | ★ 7.1 | 2018 | SNL: The Best of Ada
+ARAMA inception -> Başlangıç | ★ 8.4 | 2010 | Inception: The Cobol Job | ★ 7.2 | 2010 | El crack cero | ★ 6.7 | 2019 | Bikini I
+ARAMA xqzv -> Bu isimle film bulunamadı.
+HATA js ortakAday is not defined
+HATA sonuc gelmedi birlikte
+HATA tasma kucuk ekran ana 3
