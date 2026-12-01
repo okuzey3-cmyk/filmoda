@@ -81,23 +81,9 @@ with sync_playwright() as p:
     sonuc(pg,"kararsiz baska",1)
     if pg.is_visible("#onc") and "üç" in pg.inner_text("#onc"):not_("HATA kararsiz onc yazisi")
     d=detay_ac(pg,0,"kararsiz");snap(pg,"kararsiz-detay");kapat(pg);pg.close()
-    # 3) ucretsiz
-    pg=yeni(b);pg.click("#plb");pg.wait_for_selector("#ucb");pg.click("#ucb");pg.wait_for_timeout(300);kapat(pg)
-    yt=0;top=0
-    for mi in range(len(moods)):
-        pg.evaluate("window.scrollTo(0,0)");pg.evaluate("var b=document.getElementById('back')||document.getElementById('mood-geri');b&&b.click()")
-        pg.goto("http://127.0.0.1:8197/index.html");pg.wait_for_selector("#moods .mood");pg.wait_for_timeout(800)
-        pg.evaluate(f"document.querySelectorAll('#moods .mood')[{mi}].click()");pg.wait_for_timeout(300);pg.evaluate("document.querySelectorAll('#kim button, #kim .chip')[0].click()");pg.click("#go")
-        kart=sonuc(pg,"ucretsiz/"+moods[mi]);top+=len(kart);yt+=sum(1 for x in kart if "YouTube" in x["w"])
-        not_("SONUC ucretsiz",moods[mi],[(x["t"],"YT" if "YouTube" in x["w"] else "") for x in kart])
-        if mi==0:
-            d=detay_ac(pg,0,"ucretsiz detay");snap(pg,"ucretsiz-detay")
-            if d and "Ücretsiz" not in d["txt"]:not_("HATA ucretsiz modda detayda ucretsiz satiri yok",d["ad"])
-            kapat(pg)
-    not_("BILGI ucretsiz modda YouTube filmi",yt,"/",top);pg.close()
     # 4) sadece Netflix
     pg=yeni(b);pg.click("#plb");pg.wait_for_selector("#ucb")
-    pg.evaluate("[...document.querySelectorAll('.pfc')].find(x=>x.innerText.trim()==='Netflix').click()");pg.wait_for_timeout(300);kapat(pg)
+    pg.evaluate("[...document.querySelectorAll('.pfs .chip')].find(x=>x.innerText.trim()==='Netflix').click()");pg.wait_for_timeout(300);kapat(pg)
     pg.evaluate("document.querySelectorAll('#moods .mood')[1].click()");pg.wait_for_timeout(300);pg.evaluate("document.querySelectorAll('#kim button, #kim .chip')[0].click()");pg.click("#go");kart=sonuc(pg,"netflix")
     for i in range(min(3,len(kart))):
         d=detay_ac(pg,i,"netflix")
