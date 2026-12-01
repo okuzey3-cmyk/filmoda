@@ -175,6 +175,9 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;st
 .lo .r i{height:8px;border-radius:4px;background:var(--accent);display:block}
 .lo .r em{font-style:normal;color:var(--muted);white-space:nowrap}
 .lo p{font-size:13px;color:var(--muted);margin-top:8px}
+.kbar{display:flex;align-items:center;gap:12px;margin:18px 0 10px}
+.kbar .label{margin:0;flex:1}
+.kbar button{flex:none;width:38px;height:38px;border-radius:50%;background:var(--surface2);border:1px solid var(--line);color:var(--text);font-size:17px;display:flex;align-items:center;justify-content:center}
 .lgr{font-size:13px;color:var(--muted);margin:18px 4px 6px;font-weight:600}
 .orj{font-size:14px;color:var(--muted);margin:2px 4px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .onc{display:block;margin:2px auto 10px;padding:8px 14px;border-radius:999px;background:none;border:0;color:var(--accent);font-weight:600;font-size:15px;transition:opacity .4s}
@@ -1108,9 +1111,19 @@ function kisiHtml(d){
   function b(x,y){return '<button type="button" data-k="'+x.id+'" data-y="'+(y?1:0)+'">'+esc(x.name)+'</button>'}
   return '<div class="kisi">'+(yon.length?'Yönetmen: '+yon.map(function(x){return b(x,1)}).join(", ")+'<br>':'')+(oy.length?'Oyuncular: '+oy.map(function(x){return b(x,0)}).join(", "):'')+'</div>';
 }
-function kisiGoster(id,ad,yon){
-  kapat();var n=++qn;view("ara");setTimeout(function(){$("q").blur()},90);
-  $("q").value=ad;var box=$("sonuc");box.innerHTML="";box.appendChild(el("div","label",esc(ad)+" filmleri"));
+/* KDON: oyuncu/yonetmen listesinden geri donulecek film ve ekran */
+var KDON=null;
+function kisiGoster(id,ad,yon,film){
+  var nerede=["oner","ara","liste"].filter(function(k){return !$("v-"+k).classList.contains("hide")})[0]||"oner";
+  KDON=film?{id:film.id,title:film.title,v:nerede}:null;
+  /* paneli gecmisi geri sarmadan kapat: geri tusu once filme dondursun */
+  $("scrim").classList.remove("on");$("sheet").classList.remove("on");
+  if(history.state&&history.state.sheet)history.replaceState({kisi:1},"");else history.pushState({kisi:1},"");
+  var n=++qn;view("ara");setTimeout(function(){$("q").blur()},90);
+  $("q").value=ad;var box=$("sonuc");box.innerHTML="";
+  var bar=el("div","kbar");bar.appendChild(el("div","label",esc(ad)+" filmleri"));
+  if(KDON){var x=el("button",null,"✕");x.setAttribute("aria-label",KDON.title+" filmine geri dön");x.onclick=kisiDon;bar.appendChild(x)}
+  box.appendChild(bar);
   tmdb("/person/"+id+"/movie_credits",{}).then(function(kr){
     if(n!==qn)return;var seen={};
     var l=(yon?(kr.crew||[]).filter(function(c){return c.job==="Director"}):(kr.cast||[])).filter(function(f){if(seen[f.id]||!f.poster_path||(f.vote_count||0)<20)return false;seen[f.id]=1;return true}).sort(function(a,c){return c.vote_count-a.vote_count}).slice(0,20);
@@ -1118,15 +1131,10 @@ function kisiGoster(id,ad,yon){
     l.forEach(function(f){satir(f,box)});
   }).catch(function(){if(n===qn)box.appendChild(el("div","msg","Şu an yüklenemedi. İnternet bağlantını kontrol et."))});
 }
-/* Birlikte modu: ikisinin de listesinde olan ve iki ruh haline de uyan film one gelir */
-function ortakAday(){
-  if(!S.davetListe||!S.davetListe.length||!S.mood||!S.mood2)return Promise.resolve(null);
-  var mg=String(moodOf(S.mood).g).split("|").concat(String(moodOf(S.mood2).g).split("|")).map(Number);
-  var gor=(S.davetGor||[]).concat(store.izlendi.map(function(x){return x.id}));
-  var ad=store.izlenecek.filter(function(x){var g=x.g||[];return S.davetListe.indexOf(x.id)>=0&&gor.indexOf(x.id)<0&&g.some(function(z){return mg.indexOf(z)>=0})&&!g.some(function(z){return z===27||z===10770})});
-  if(!ad.length)return Promise.resolve(null);
-  var x=pick(ad);
-  return Promise.resolve({id:x.id,title:x.t,poster_path:x.pp,release_date:(x.y||"")+"-01-01",vote_average:x.v,genre_ids:x.g,_ortak:1,_why:"İkinizin de listesinde."});
+function kisiDon(){
+  var k=KDON;if(!k)return;KDON=null;
+  $("q").value="";$("sonuc").innerHTML="";qn++;
+  view(k.v);ac({id:k.id,title:k.title});
 }
 /* Listenden oneri: listendeki, bu ruh haline uyan bir film uc oneriden birine girer */
 function listedenAday(){
@@ -1215,7 +1223,7 @@ function detay(d){
     if(!silmeOnayi("izlendi",f.id,yap))yap()};
   $("pa").onclick=function(){paylas(d,names)};
   seriYaz(d);
-  [].forEach.call(sh.querySelectorAll(".kisi button"),function(b){b.onclick=function(){kisiGoster(+b.getAttribute("data-k"),b.textContent,b.getAttribute("data-y")==="1")}});
+  [].forEach.call(sh.querySelectorAll(".kisi button"),function(b){b.onclick=function(){kisiGoster(+b.getAttribute("data-k"),b.textContent,b.getAttribute("data-y")==="1",{id:d.id,title:d.title})}});
   $("fad").onclick=function(){adKopyala(d.title)};
   if($("orj"))$("orj").onclick=function(){adKopyala(d.original_title)};
   /* not yazildikca kaydedilir: geri tusuyla cikip uygulamayi kapatinca kaybolmasin */
@@ -1342,6 +1350,8 @@ function fragKapat(sessiz){
 var trGeri=false;
 window.addEventListener("popstate",function(){
   if(trGeri){trGeri=false;return}
+  /* oyuncu listesindeyken telefonun geri tusu: filme don */
+  if(KDON&&!$("v-ara").classList.contains("hide")&&!$("sheet").classList.contains("on")){kisiDon();return}
   if($("trl")){$("trl").remove();return}
   if($("sheet").classList.contains("on")){$("scrim").classList.remove("on");$("sheet").classList.remove("on");renderListe();pfSonra()}
 });
@@ -1483,7 +1493,7 @@ $("t-izlendi").onclick=function(){setTab("izlendi")};
 
 /* Gezinme */
 function view(v){
-  uyariSil();
+  uyariSil();if(v!=="ara")KDON=null;
   ["oner","ara","liste"].forEach(function(k){
     $("v-"+k).classList.toggle("hide",v!==k);
     $("n-"+k).setAttribute("aria-current",v===k?"page":"false");
@@ -1543,7 +1553,7 @@ function ara(){
     $("sonuc").innerHTML="";$("sonuc").appendChild(el("div","msg","Arama şu an yapılamadı. İnternet bağlantını kontrol et."));
   });
 }
-$("q").addEventListener("input",function(){clearTimeout(qt);qt=setTimeout(ara,350)});
+$("q").addEventListener("input",function(){KDON=null;clearTimeout(qt);qt=setTimeout(ara,350)});
 $("q").addEventListener("keydown",function(e){if(e.key==="Enter"){clearTimeout(qt);ara();$("q").blur()}});
 
 /* Geri bildirim: e-posta adresi belirlenince buraya yazılacak */
