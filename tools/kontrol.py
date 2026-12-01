@@ -57,8 +57,8 @@ with sync_playwright() as p:
     pg=yeni(b);moods=pg.evaluate("[...document.querySelectorAll('#moods .mood')].map(m=>m.innerText.split('\\n')[0])");pg.close()
     not_("BILGI ruh halleri",moods)
     kims=["Tek başıma","İki kişi","Arkadaşlarla","Aile ile"]
-    for mi,m in enumerate(moods[:1]):
-        for ki,k in enumerate(kims[:1]):
+    for mi,m in enumerate(moods):
+        for ki,k in enumerate(kims):
             yer=f"{m}/{k}";pg=yeni(b)
             pg.evaluate(f"document.querySelectorAll('#moods .mood')[{mi}].click()");pg.wait_for_timeout(300)
             pg.evaluate(f"document.querySelectorAll('#kim button, #kim .chip')[{ki}].click()");pg.click("#go")
@@ -112,5 +112,27 @@ with sync_playwright() as p:
     pg.evaluate("var k=document.querySelectorAll('#kim button, #kim .chip');k.length&&k[0].click()");pg.wait_for_timeout(200);pg.click("#go");kart=sonuc(pg,"birlikte");snap(pg,"birlikte");pg.close()
     # 7) kucuk ekran ve buyuk yazi
     pg=yeni(b,w=320,h=568);tara(pg,"kucuk ekran ana");pg.evaluate("document.querySelectorAll('#moods .mood')[0].click()");pg.wait_for_timeout(300);pg.evaluate("document.querySelectorAll('#kim button, #kim .chip')[0].click()");pg.click("#go");sonuc(pg,"kucuk ekran");snap(pg,"kucuk-ekran");detay_ac(pg,0,"kucuk ekran");snap(pg,"kucuk-ekran-detay");pg.close()
+    # 8) her platform tek basina
+    PL=["Netflix","Prime Video","Disney+","HBO Max","TV+","MUBI","TOD","YouTube Premium"]
+    for pl in PL:
+        for mod in ("kararsiz",0,3,4):
+            pg=yeni(b,st=None)
+            pg.click("#plb");pg.wait_for_selector("#ucb")
+            pg.evaluate("(n)=>[...document.querySelectorAll('.pfs .chip')].find(x=>x.innerText.trim()===n).click()",pl);pg.wait_for_timeout(200);kapat(pg)
+            if mod=="kararsiz":pg.click("#kararsiz");kart=sonuc(pg,pl+"/kararsiz",1)
+            else:
+                pg.evaluate(f"document.querySelectorAll('#moods .mood')[{mod}].click()");pg.wait_for_timeout(300);pg.evaluate("document.querySelectorAll('#kim button, #kim .chip')[0].click()");pg.click("#go");kart=sonuc(pg,pl+"/"+moods[mod])
+            not_("SONUC PLAT",pl,mod,[x["t"] for x in kart])
+            if kart and mod in (0,"kararsiz"):
+                d=detay_ac(pg,0,pl+" detay")
+                if d and pl not in d["txt"] and not (pl=="YouTube Premium" and "YouTube" in d["txt"]):not_("HATA secili platform detayda yok",pl,d["ad"],d["pl"][:80])
+            pg.close()
+    # 9) ucretsiz x kararsiz ve her ruh hali
+    for mod in ("kararsiz",0,1,2,3,4):
+        pg=yeni(b);pg.click("#plb");pg.wait_for_selector("#ucb");pg.click("#ucb");pg.wait_for_timeout(200);kapat(pg)
+        if mod=="kararsiz":pg.click("#kararsiz");kart=sonuc(pg,"ucretsiz/kararsiz",1)
+        else:
+            pg.evaluate(f"document.querySelectorAll('#moods .mood')[{mod}].click()");pg.wait_for_timeout(300);pg.evaluate("document.querySelectorAll('#kim button, #kim .chip')[3].click()");pg.click("#go");kart=sonuc(pg,"ucretsiz/aile/"+moods[mod])
+        not_("SONUC UC",mod,[x["t"] for x in kart]);pg.close()
     b.close()
 open(f"{OUT}/rapor.txt","w").write("\n".join(R))
