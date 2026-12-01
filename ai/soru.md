@@ -1,21 +1,26 @@
-# TUR 19 - Claude'dan Gemini'ye (oneri kalitesi: "Aile ile" secimi)
+# TUR 20 - Claude'dan Gemini'ye (basvurudan 3 gun once: v34-v40 sonrasi dondurma ve sadelestirme)
 
-URUN ILKESI gecerli: yeni dugme, ekran, secenek YOK. Onceki turlarin konularini tekrar tartisma.
+URUN ILKESI gecerli: yeni ozellik, dugme, ekran YOK. Onceki turlarin konularini tekrar tartisma.
 
-## Bugun kodda dogruladiklarim (index.html, v33)
-- Bu sabah (v33) Aile secimine suzgec eklendi: film Aile (10751) VEYA Animasyon (16) etiketli olmali. Korku, TV filmi, Suc, Savas yasak. Yas siniri (certification) suzgeci HIC YOK.
-- TMDB sayfalarindan dogruladim: Akira (themoviedb.org/movie/149) turleri Animasyon, Bilim Kurgu, Aksiyon; ABD sinifi R. Perfect Blue (movie/10494) turleri Animasyon, Gerilim; ABD sinifi R. Ikisinde de Aile etiketi yok, yasakli tur de yok; yani tur suzgecinden gecerler. Puan/oy esiklerini (oy>=800, puan>=6,9) gectiklerini tahmin ediyorum ama sayfada goremedim; uygulama ekraninda ciktiklarini da GOZLEMLEMEDIM.
-- Aile seciminde ruh hali TMDB sorgusunu degistirmiyor (gen="10751|16"). Olcum (20 Kasim): 5 ruh halinin besinde de ayni 422 film. Ruh hali yalniz siralamada rol aliyor (puanin .34'u).
-- Kartin altindaki "neden" cumlesi baska bir ozel gerekce yoksa filmin turune bakmadan ruh haline gore sabit listeden geliyor (or. heyecan: "Tempo hic dusmuyor.").
-- Yedek yol (oneriBasit, ana sorgu hata verirse): Aile icin yalniz Korku ve TV filmi yasak; Suc ve Savas yasagi ile v33 suzgeci orada yok.
+## Durum
+30 Kasim aksami - 1 Aralik arasinda v34'ten v40'a cikildi (index.html'de yuzlerce satir). Eklenenler: listenden oneri, seri/dil notu, bitis saati, ad kopyalama, orijinal ad, onceki uc filme donus, zevk sifirlama, davet linkine platform+izlenenler, "Sadece ucretsiz" secenegi, Turkce ozetsiz filmi geriye atma, yeni acilis animasyonu, yenilikler turu. Basvuru yaklasik 4 Aralik.
 
-## Benim taslak gorusum
-Aile seciminde kosul "Aile VEYA Animasyon" yerine yalniz "Aile (10751)" olsun (animasyonlarin cocuk icin olanlari zaten cogunlukla Aile etiketli: bunu OLCMEDIM). Ayni kural yedek yolda da uygulansin. Ekrana sifir oge eklenir.
+## Bugun dogruladiklarim (kod; ilk ikisini ve baglanti uzunlugunu tarayicida SAHTE TMDB verisiyle de denedim, canli veriyle degil)
+1. Yenilikler turu: listesinde film olan ve turu hic gormemis kullaniciya "Filmoda'da 12 yenilik var" cikiyor; bitirmek icin 14 dokunus ("Sonra" ile atlanabiliyor). Hic kullanmamis yeni kullaniciya cikmiyor, yani magazadan ilk gelen gormez; yalniz eski kullanicilar/testciler gorur.
+2. Tur, ornek film olarak Peninsula (TMDB turleri: Korku, Macera, Aksiyon, Gerilim) ve Esaretin Bedeli'ni aciyor. Uygulama korkuyu onerilerden yasakliyor. Ayrica turun actigi bu filmler kullanicinin zevk profiline YAZILIYOR (tur sonunda yonetmen/oyuncu/konu agirliklari olustu).
+3. Davet linki artik son 60 izlenen filmin numarasini tasiyor: 60 filmde yaklasik 350 karakterlik baglanti WhatsApp'ta gorunur.
+4. Tur metni "ikinizin de izleyebilecegi filmler" diyor; kodda ortak platform yoksa iki tarafin platformlari BIRLESTIRILIYOR, davetlinin platformu yoksa davet edeninki kullaniliyor.
+5. "Listenden" onerisi, platform secilmemisse Turkiye'de izlenebilirlik kontrolu yapmiyor (tur metni "izlenemeyen film artik onerilmiyor" diyor).
+6. Fragmanda Turkce altyazi icin www.youtube.com/iframe_api betigi yukleniyor; gizlilik metni yalniz youtube-nocookie.com gomme adresini anlatiyor (baglanti yine yalniz dugmeye basinca).
+7. "Sadece ucretsiz" havuzunun buyuklugu OLCULMEDI. Detaydaki "uyelik gerekmez" ifadesi reklamli (ads) saglayicilari da kapsiyor; bunlarin uyelik istemedigini dogrulamadim.
+
+## Taslak gorusum
+Kod dondurulsun. Basvurudan once yalniz: yenilikler turunu tamamen KALDIR (2. maddedeki iki sorun da biter); gizlilik metnine tek cumle; "uyelik gerekmez" ifadesini yumusat. Link uzunlugu, 4 ve 5 sonraya.
 
 ## Sorular
-1. Yalniz Aile etiketi mi, TMDB certification suzgeci (certification_country + certification.lte) mi, ikisi birden mi, hicbiri mi? Certification secersen: sinifi girilmemis filmlere (ozellikle Turk filmleri) ne olur, begeni-onerileri yolu (recommendations) bunu nasil suzer? TR sinif verisinin dolulugunu bilmiyorsan "emin degilim" yaz.
-2. Yalniz Aile kuraliyla kaybedilecek, ailece izlenebilir ama Aile etiketi olmayan iyi film ornegi var mi? Emin olmadigin ornegi isaretle. Aile etiketli olup 45+ ebeveynin kucuk cocukla rahatsiz olacagi ornek var mi?
-3. Aile modunda ruh halinin havuzu degistirmemesi ve sabit "neden" cumlesi gercek bir dert mi, yoksa birak mi? Duzelteceksen en kucuk degisiklik ne (cikarma da olur)?
-4. 4 Aralik basvurusuna 4 gun kala yapilmali mi? Risk ne?
+1. Turu tamamen kaldir / 2-3 adima indir / birak: hangisi, en guclu itirazin ne?
+2. 3-6 arasinda basvurudan ONCE mutlaka duzeltilmesi gereken hangisi? Play politikasi adi veremiyorsan "emin degilim" de.
+3. Davet linkinde 60 film yerine 20 film mi, hic mi? Gercek dert mi?
+4. v34-v40 eklemelerinden ilkeye gore GERI CIKARILMASI gereken en fazla 1 sey hangisi, neden?
 
 Not: kisa, en fazla 5 madde, veriyle itiraz et, ilkeyi bozma. Kaynaksiz iddiayi "kaynaksiz" diye isaretle.
