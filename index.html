@@ -237,6 +237,19 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;st
 @keyframes harf{from{opacity:0;transform:translateY(14px);filter:blur(6px)}}
 .splash .wm::after{content:"";display:block;height:2px;width:0;margin:12px auto 0;border-radius:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:cizgi .7s .95s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes cizgi{to{width:64%}}
+/* Acilis sonu: "ekrana dalis" - yan kartlar savrulur, ortadaki oynat karti buyuyerek ekrani acar */
+.intro.dal .splash,.intro.dal.out .splash{transform:none}
+.intro .splash svg{overflow:visible}
+.intro.dal::before{opacity:0!important;transition:opacity .35s}
+.intro.dal .wm{opacity:0;transition:opacity .22s}
+.intro.dal .splash .fan.f1{animation:dl1 .7s cubic-bezier(.6,0,.3,1) forwards}
+.intro.dal .splash .fan.f2{animation:dl2 .7s cubic-bezier(.6,0,.3,1) forwards}
+@keyframes dl1{from{transform:rotate(-20deg)}to{transform:rotate(-70deg) translateX(-40px);opacity:0}}
+@keyframes dl2{from{transform:rotate(20deg)}to{transform:rotate(70deg) translateX(40px);opacity:0}}
+.intro.dal .splash .fan.f3{transform-origin:50px 48px;animation:dz .8s .05s cubic-bezier(.7,0,.3,1) forwards}
+@keyframes dz{from{transform:none}to{transform:scale(9);opacity:0}}
+.intro.dal .splash .oy{animation:oyk .2s forwards}
+@keyframes oyk{from{opacity:1;transform:none}to{opacity:0;transform:scale(.6)}}
 </style>
 </head>
 <body>
@@ -1600,14 +1613,15 @@ setTimeout(platYenile,3000);
   wm.innerHTML="Filmoda".split("").map(function(h,i){return '<span style="--i:'+i+'">'+h+'</span>'}).join("");
   ov.classList.remove("hide");
   var mw=document.getElementById("moods"),bitti=false,t;
-  function bitir(){
+  function bitir(hizli){
     if(bitti)return;bitti=true;clearTimeout(t);
-    ov.classList.add("out");mw.classList.add("giris");
-    setTimeout(function(){ov.classList.add("hide")},440);
-    setTimeout(function(){mw.classList.remove("giris")},1000);
+    ov.classList.add("dal");
+    setTimeout(function(){ov.classList.add("out");mw.classList.add("giris")},hizli?120:420);
+    setTimeout(function(){ov.classList.add("hide")},hizli?560:880);
+    setTimeout(function(){mw.classList.remove("giris")},hizli?1200:1500);
   }
-  t=setTimeout(bitir,1750);
-  ov.addEventListener("click",bitir);
+  t=setTimeout(bitir,1300);
+  ov.addEventListener("click",function(){bitir(true)});
 })();
 </script>
 </body>
