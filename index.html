@@ -161,7 +161,7 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;st
 .scrim.on{display:block}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;max-width:520px;margin:0 auto;max-height:92%;overflow:auto;background:var(--surface);border-radius:26px 26px 0 0;transform:translateY(105%);transition:transform .28s ease;border-top:1px solid var(--line)}
 .sheet.on{transform:none}
-.hero{position:relative;aspect-ratio:16/10;background:var(--surface2);overflow:hidden}
+.hero{position:relative;aspect-ratio:16/9;background:var(--surface2);overflow:hidden}
 .hero img{width:100%;height:100%;object-fit:cover;display:block}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(33,26,39,0) 35%,var(--surface))}
 .sbody{padding:0 20px calc(24px + env(safe-area-inset-bottom));margin-top:-34px;position:relative;z-index:1}
@@ -205,6 +205,8 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;st
 .genres{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
 .genres span{padding:4px 11px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--muted)}
 .sheet p.ov{opacity:.94;margin-bottom:18px}
+.sheet p.ov.kisa{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:6px}
+.ovd{display:block;background:none;border:0;padding:2px 0;margin:0 0 16px;color:var(--accent);font-weight:600;font-size:14px}
 .plat{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
 .plat span{padding:6px 12px;border-radius:10px;background:var(--surface2);font-size:14px}
 .src{font-size:13px;color:var(--muted);margin-bottom:18px}
@@ -261,10 +263,11 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;st
 .donus small{display:block;font-size:13px;color:var(--muted);margin-top:2px;line-height:1.35}
 .donus .db{display:flex;gap:8px;width:100%}
 .donus .db button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--text);font-weight:600;font-size:14px}
-.donus .db button.ana{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.donus .db button.ana{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .donus .dx{background:none;border:0;color:var(--muted);font-size:15px;padding:4px 6px;align-self:flex-start}
 .donus .ok{color:var(--accent);font-size:20px;line-height:1}
 .lsec{display:block;width:100%;margin:2px 0 14px;padding:13px;border-radius:14px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--text);font-weight:600;font-size:15px}
+.konu{font-size:14px;color:var(--gold);margin:8px 4px 0;line-height:1.4;font-weight:500}
 .ksonra{color:#fff;opacity:.6;font-size:13.5px;margin:0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -1178,6 +1181,20 @@ function seriYaz(d){
 /* Uyarlama notu: TMDB anahtar kelimelerinden (romandan, gercek olaydan...) */
 var UYR=[["based on true story","Gerçek bir hikâyeden"],["based on real events","Gerçek olaylardan"],["biography","Gerçek bir hayat hikâyesi"],["based on memoir or autobiography","Bir anı kitabından uyarlandı"],["based on novel or book","Bir kitaptan uyarlandı"],["based on short story","Bir öyküden uyarlandı"],["based on comic","Çizgi romandan uyarlandı"],["based on manga","Mangadan uyarlandı"],["based on play or musical","Bir tiyatro oyunundan uyarlandı"],["based on video game","Bir video oyunundan uyarlandı"]];
 function uyarlama(d){var k=((d.keywords&&d.keywords.keywords)||[]).map(function(x){return String(x.name).toLowerCase()});for(var i=0;i<UYR.length;i++)if(k.indexOf(UYR[i][0])>=0)return UYR[i][1];return ""}
+/* Filmin konusu tek satirda: mekan, donem, ozel tema (TMDB anahtar kelimelerinden; tahmin yok) */
+var TEMA_YER={"istanbul, turkey":"İstanbul'da geçiyor","istanbul":"İstanbul'da geçiyor","turkey":"Türkiye'de geçiyor","paris, france":"Paris'te geçiyor","tokyo, japan":"Tokyo'da geçiyor","new york city":"New York'ta geçiyor","london, england":"Londra'da geçiyor","rome, italy":"Roma'da geçiyor"};
+var TEMA_DONEM={"world war ii":"2. Dünya Savaşı","world war i":"1. Dünya Savaşı","cold war":"Soğuk Savaş dönemi","ancient rome":"Antik Roma","medieval":"Orta Çağ","middle ages":"Orta Çağ","victorian england":"Viktorya dönemi","near future":"Yakın gelecek"};
+var TEMA={"time loop":"Zaman döngüsü","time travel":"Zaman yolculuğu","heist":"Soygun","courtroom":"Mahkeme salonu","courtroom drama":"Mahkeme salonu","single location":"Tek mekân","black and white":"Siyah-beyaz","anthology":"Kısa hikâyelerden oluşur","road trip":"Yol hikâyesi","road movie":"Yol hikâyesi","coming of age":"Büyüme hikâyesi","survival":"Hayatta kalma","con artist":"Dolandırıcılık","whodunit":"Katil kim?","murder mystery":"Katil kim?","dystopia":"Distopya","post-apocalyptic future":"Kıyamet sonrası","artificial intelligence (a.i.)":"Yapay zekâ","outer space":"Uzayda geçiyor","prison escape":"Hapisten kaçış","prison":"Hapishane","boxing":"Boks","musical":"Müzikal","found footage":"Kamera kaydı","christmas":"Yılbaşı","small town":"Küçük kasaba"};
+function konuSatiri(d){
+  var k=((d.keywords&&d.keywords.keywords)||[]).map(function(x){return String(x.name).toLowerCase()}),o=[];
+  function ekle(t){if(t&&o.indexOf(t)<0)o.push(t)}
+  k.forEach(function(x){ekle(TEMA_YER[x])});
+  k.forEach(function(x){var m=x.match(/^(1[89]\d0)s$/);if(m)ekle(m[1]+"'ler");else ekle(TEMA_DONEM[x])});
+  k.forEach(function(x){ekle(TEMA[x])});
+  o=o.slice(0,3);
+  if(d.budget>1e6&&d.revenue>0&&d.revenue<d.budget*1.5&&(d.vote_average||0)>=7.8&&(d.vote_count||0)>=2000)o.push("Vizyonda gözden kaçmış, sonradan sevilmiş");
+  return o.join(" · ");
+}
 /* Yonetmen ve oyuncular: ada dokununca o kisinin filmleri */
 function kisiHtml(d){
   var c=d.credits||{},yon=(c.crew||[]).filter(function(x){return x.job==="Director"}).slice(0,2),oy=(c.cast||[]).filter(function(x){return x.name}).slice(0,4);
@@ -1289,14 +1306,15 @@ function detay(d){
   sh.querySelector(".sbody").innerHTML=
    '<h2 id="fad" title="Film adını kopyala">'+esc(d.title)+'</h2>'+(orjAd(d)?'<div class="orj" id="orj">'+esc(orjAd(d))+'</div>':'')+
    '<div class="meta" style="margin:0"><span style="color:var(--gold);font-weight:600">★ '+(d.vote_average||0).toFixed(1)+'</span><span>'+yil(d.release_date)+'</span>'+(d.runtime?'<span>'+sureText(d.runtime)+'</span>':'')+(d.runtime?'<span id="bit">'+bitis(d.runtime)+'</span>':'')+(yasSiniri(d)?'<span class="yas">'+yasSiniri(d)+'</span>':'')+(dilAdi(d.original_language)?'<span id="dil">'+esc(dilAdi(d.original_language))+'</span>':'')+'</div>'+
+   (konuSatiri(d)?'<div class="konu">'+esc(konuSatiri(d))+'</div>':'')+
    (uyarlama(d)?'<div class="seri">'+uyarlama(d)+'</div>':'')+
    '<div class="seri" id="seri"></div>'+
    '<div class="genres">'+genres+'</div>'+
-   (d._en?'<p class="ovn">Türkçe özeti yok, İngilizcesi:</p>':'')+'<p class="ov">'+(esc(d.overview)||"Bu film için özet bulunamadı.")+'</p>'+
-   kisiHtml(d)+
+   (d._en?'<p class="ovn">Türkçe özeti yok, İngilizcesi:</p>':'')+'<p class="ov kisa" id="ovt">'+(esc(d.overview)||"Bu film için özet bulunamadı.")+'</p>'+
    '<div class="label" style="margin-top:0">Nerede izlenir</div>'+
    platHtml+
    '<div class="src">Az önce kontrol edildi · Kaynak: '+(po.link?'<a href="'+esc(po.link)+'" target="_blank" rel="noopener">JustWatch</a>':'JustWatch')+(yk?' ve '+esc(yk.ki)+' resmi YouTube kanalı':'')+' (günlük güncellenir; izlemeden önce platformda da bakmanı öneririz)</div>'+
+   kisiHtml(d)+
    '<div class="btns">'+(tvt?'<button id="fr">Fragmanı izle</button>':'<a href="'+link+'" target="_blank" rel="noopener">Fragmanı izle</a>')+'<button class="main" id="ad">'+(inL?"Listemde ✓":"Listeme ekle")+'</button></div>'+
    '<div class="btns soft"><button id="iz">'+(seen?"İzledim ✓":"İzledim")+'</button><button id="pa">Arkadaşına gönder</button></div>'+
    (it?(seen?'<div class="rx"><button class="chip" id="rb" aria-pressed="'+(it.r==="b")+'">Beğendim</button><button class="chip" id="rn" aria-pressed="'+(it.r==="n")+'">Beğenmedim</button></div>':'')+'<textarea class="note" id="nt" rows="2" maxlength="200" placeholder="Not ekle (örn. Bunu Ahmet önermişti)">'+esc(it.n||"")+'</textarea>':'')+
@@ -1312,6 +1330,10 @@ function detay(d){
     if(!silmeOnayi("izlendi",f.id,yap))yap()};
   $("pa").onclick=function(){paylas(d,names)};
   seriYaz(d);
+  /* ozet 4 satirda kisalir (film sayfasi tek ekrana sigsin); dokununca tamami */
+  (function(){var o=$("ovt");if(!o)return;if(o.scrollHeight<=o.clientHeight+2){o.classList.remove("kisa");return}
+    var b=el("button","ovd","Devamını oku");o.parentNode.insertBefore(b,o.nextSibling);
+    function ac_(){o.classList.remove("kisa");b.remove()}b.onclick=ac_;o.onclick=ac_})();
   [].forEach.call(sh.querySelectorAll(".kisi button"),function(b){b.onclick=function(){kisiGoster(+b.getAttribute("data-k"),b.textContent,b.getAttribute("data-y")==="1",{id:d.id,title:d.title})}});
   $("fad").onclick=function(){adKopyala(d.title)};
   if($("orj"))$("orj").onclick=function(){adKopyala(d.original_title)};
