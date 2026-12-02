@@ -337,6 +337,7 @@ html:not(.acilis) #intro{display:none}
     <p class="sub" id="rsub"></p>
     <div class="rail" id="rail"></div>
     <div class="dots" id="dots"></div>
+    <button class="onc hide" id="secgon">Bu üç filmi birine gönder ↗</button>
     <button class="onc hide" id="onc">← Önceki üç filme dön</button>
     <button class="cta hide" id="paylas">Sonucu arkadaşıma gönder</button>
     <button class="cta ghost" id="again">Başka öner</button>
@@ -900,8 +901,9 @@ function goster(){
   var k=KIM.filter(function(x){return x.id===S.kim})[0].ad;
   $("rsub").textContent=Z().b+" için üç seçim. "+k+", "+SURE.filter(function(x){return x.id===S.sure})[0].ad.toLowerCase()+".";
   if(S.mode==="tek"){$("rtitle").textContent="Kararsız kalma.";$("rsub").textContent=Z().b+" için tek öneri. Beğenmezsen aşağıdan başkasını iste."}
+  if(S.mode==="secki"){$("rtitle").textContent="Sana üç film seçildi.";$("rsub").textContent="Bir arkadaşın "+Z().b.toLocaleLowerCase("tr")+" için bu üç filmi seçti. Hangisi?";S.mode=null}
   if(S.mode==="davetli"&&S.mood2){$("rtitle").textContent="İkinizin ortak seçimi.";$("rsub").innerHTML='<span class="mps">'+moodPill("Arkadaşın",S.mood2)+moodPill("Sen",S.mood)+'</span>İkinize de uyan üç film.'}
-  $("paylas").classList.add("hide");$("bvaz").classList.add("hide");
+  $("paylas").classList.add("hide");$("bvaz").classList.add("hide");$("secgon").classList.add("hide");
   hataSil();
   var g=$("glow");g.style.setProperty("--g",(S.mode==="davetli"&&S.mood2)?"color-mix(in srgb,"+m.c+" 50%,"+moodOf(S.mood2).c+")":m.c);g.classList.add("on");
   var rail=$("rail");rail.innerHTML="";$("dots").innerHTML="";rail.classList.toggle("tek",S.mode==="tek");$("dots").style.display=S.mode==="tek"?"none":"";
@@ -980,6 +982,7 @@ function goster(){
     if(HEPSI){HEPSI();HEPSI=null;$("rsub").textContent="Senin platformlarında uygun film yoktu; bu sefer tüm platformlardan seçtik."}
     gosterildi(list);
     ciz(list);
+    if(!S.mode&&list.length>1)$("secgon").classList.remove("hide");
     if(onc&&!hazir){ONC=onc;$("onc").textContent=onc.length>1?"← Önceki üç filme dön":"← Önceki filme dön";$("onc").classList.remove("hide");oncT=setTimeout(oncGizle,10000)}
     sonKaydet();
     onceYukle(list);
@@ -1697,12 +1700,18 @@ $("bvaz").onclick=modSifirla;
 $("kararsiz").onclick=function(){
   var m=pick(MOODS);S.onceki={mood:S.mood,sure:S.sure,kim:S.kim};S.mode="tek";S.mood2=null;S.mood=m.id;S.sure="fark";S.kim="tek";goster();
 };
-$("paylas").onclick=function(){
-  var ad=S.cur.map(function(f,i){return (i+1)+". "+(f.title||f.t)}).join("\n");
-  var metin="Birlikte izleyelim. İkimize uyan filmler:\n"+ad+"\nFilmoda: "+location.origin+location.pathname;
-  if(navigator.share)navigator.share({text:metin}).catch(function(){});
-  else try{navigator.clipboard.writeText(metin);$("paylas").textContent="Kopyalandı"}catch(e){}
-};
+/* "Sana uc film sectim": ekrandaki filmler tek linkte; acan kisi ayni filmleri gorur (sunucu yok) */
+function seckiLink(){return location.origin+location.pathname+"?s="+S.cur.slice(0,3).map(function(f){return f.id.toString(36)}).join(".")+"&m="+S.mood}
+function seckiGonder(btn,bas){
+  var ad=S.cur.slice(0,3).map(function(f,i){return (i+1)+". "+(f.title||f.t)}).join("\n");
+  var metin=bas+"\n"+ad+"\nHangisini izleyelim? Filmoda'da aç:";
+  var link=seckiLink(),eski=btn.textContent;
+  function oldu(t){btn.textContent=t;setTimeout(function(){btn.textContent=eski},2200)}
+  if(navigator.share)navigator.share({text:metin,url:link}).catch(function(){});
+  else try{navigator.clipboard.writeText(metin+" "+link);oldu("Bağlantı kopyalandı")}catch(e){}
+}
+$("secgon").onclick=function(){seckiGonder($("secgon"),Z().b+" için sana üç film seçtim:")};
+$("paylas").onclick=function(){seckiGonder($("paylas"),"Birlikte izleyelim. İkimize uyan filmler:")};
 (function(){
   try{
     var b=new URLSearchParams(location.search).get("b");
@@ -1713,6 +1722,15 @@ $("paylas").onclick=function(){
       S.davetListe=(qs.get("l")||"").split(".").filter(function(x){return /^[0-9a-z]{1,8}$/.test(x)}).map(function(x){return parseInt(x,36)}).slice(0,40);
       S.davetGor=(qs.get("g")||"").split(".").filter(function(x){return /^[0-9a-z]{1,8}$/.test(x)}).map(function(x){return parseInt(x,36)}).slice(0,80);
       history.replaceState(null,"",location.pathname);
+    }
+    var sq=new URLSearchParams(location.search),sk=sq.get("s");
+    if(sk&&/^[0-9a-z]{1,8}(\.[0-9a-z]{1,8}){0,2}$/.test(sk)){
+      var sm=sq.get("m");history.replaceState(null,"",location.pathname);
+      Promise.all(sk.split(".").map(function(x){return tmdb("/movie/"+parseInt(x,36)).catch(function(){return null})})).then(function(l){
+        l=l.filter(function(d){return d&&d.id&&d.title}).map(function(d){var o={};Object.keys(d).forEach(function(k){o[k]=d[k]});o.genre_ids=(d.genres||[]).map(function(g){return g.id});o._why="Arkadaşın senin için seçti.";return o});
+        if(!l.length)return;
+        S.mood=moodOf(sm)?sm:"neseli";S.sure="fark";S.kim="iki";S.mode="secki";HAZIR=l;goster();
+      });
     }
     var fl=new URLSearchParams(location.search).get("f");
     if(/^\d{1,9}$/.test(fl||"")){window._fl=1;history.replaceState(null,"",location.pathname);ac({id:+fl,title:""})}
