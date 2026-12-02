@@ -26,6 +26,12 @@ def yeni(b, ek="", url="index.html"):
     c = b.new_context(viewport={"width": 360, "height": 640}, device_scale_factor=3, is_mobile=True, has_touch=True, locale="tr-TR", timezone_id="Europe/Istanbul")
     c.grant_permissions(["clipboard-read","clipboard-write"])
     pg = c.new_page(); pg.clock.set_system_time(SAAT)
+    # basliksiz tarayicida YouTube "bot musun" ekrani cikiyor; oynatici yerine videonun gercek karesi (YouTube kapak gorseli) gosterilir
+    def yt(r):
+        import re as _re
+        m=_re.search(r"/embed/([^?]+)", r.request.url); vid=m.group(1) if m else ""
+        r.fulfill(status=200, content_type="text/html", body=f"<html><body style='margin:0;background:#000'><img src='https://i.ytimg.com/vi/{vid}/hqdefault.jpg' style='width:100%;height:100%;object-fit:cover;display:block'></body></html>")
+    pg.route("**/www.youtube-nocookie.com/embed/**", yt)
     pg.add_init_script("localStorage.setItem('filmoda_ob','1');localStorage.setItem('filmoda_intro','1');localStorage.setItem('filmoda_yenilik','1.4');localStorage.setItem('filmoda_ritim',%s);"%json.dumps(RITIM)+ek)
     pg.goto("http://127.0.0.1:8197/"+url); pg.wait_for_selector("#moods .mood", state="attached", timeout=20000); pg.wait_for_timeout(4200)  # intro + Yesilcam katalogu (3 sn)
     pg.evaluate("var o=document.getElementById('intro');if(o)o.classList.add('hide');var k=document.getElementById('bayk');if(k&&!document.getElementById('bay').classList.contains('hide'))k.click()")
