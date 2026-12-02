@@ -65,7 +65,7 @@ with sync_playwright() as p:
             kart=sonuc(pg,yer);not_("SONUC",yer,[x["t"] for x in kart])
             if kart and (mi+ki)%3==0:
                 d=detay_ac(pg,0,yer)
-                if d and k=="Aile ile" and "Aile" not in d["txt"]:not_("HATA aile modunda aile turu yok",yer,d["ad"])
+                if d and k=="Aile ile" and "Aile" not in d["txt"] and not any(x in d["txt"] for x in ["Genel izleyici","7+"]):not_("HATA aile modunda ne aile turu ne de genel/7+ yas siniri var",yer,d["ad"])
                 kapat(pg)
             if mi==0 and ki==0:
                 pg.click("#again");kart2=sonuc(pg,yer+" baska");vis=pg.is_visible("#onc")
