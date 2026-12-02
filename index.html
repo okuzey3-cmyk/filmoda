@@ -367,7 +367,7 @@ html:not(.acilis) #intro{display:none}
 
 <section id="v-ara" class="hide">
   <div class="brand"><i></i>Ara</div>
-  <input class="search" id="q" type="search" placeholder="Film adı yaz…" autocomplete="off" enterkeyhint="search" aria-label="Film ara">
+  <input class="search" id="q" type="search" placeholder="Film, oyuncu ya da yıl yaz…" autocomplete="off" enterkeyhint="search" aria-label="Film ara">
   <div id="sonuc"></div>
 </section>
 
@@ -1707,6 +1707,24 @@ function iyiMi(f){return !!f.poster_path&&(f.vote_count||0)>=10}
 function ara(){
   var q=$("q").value.trim(),box=$("sonuc"),n=++qn;
   if(q.length<2){box.innerHTML="";return}
+  /* Zaman makinesi: bir yil yazilinca o yil sinemalardaki Turk filmleri; YouTube'da ucretsiz olanlar onde */
+  if(/^(19[2-9]\d|20[0-2]\d)$/.test(q)){
+    Promise.all([
+      tmdb("/discover/movie",{with_original_language:"tr",primary_release_year:q,sort_by:"popularity.desc","vote_count.gte":"5",include_adult:"false"}),
+      tmdb("/discover/movie",{with_original_language:"tr",primary_release_year:q,sort_by:"vote_count.desc",include_adult:"false",page:"2"}).catch(function(){return {results:[]}})
+    ]).then(function(r){
+      if(n!==qn)return;box.innerHTML="";
+      var seen={},l=(r[0].results||[]).concat(r[1].results||[]).filter(function(f){if(seen[f.id]||!f.poster_path)return false;seen[f.id]=1;return true});
+      if(YTK)Object.keys(YTK.m).forEach(function(id){var y=YTK.m[id].f;if(!seen[y.id]&&(y.release_date||"").slice(0,4)===q){seen[y.id]=1;l.push(y)}});
+      var yt=function(f){return YTK&&YTK.m[f.id]?1:0};
+      l.sort(function(a,c){return yt(c)-yt(a)||(c.popularity||0)-(a.popularity||0)});
+      if(!l.length){box.appendChild(el("div","msg",q+" yılından film bulunamadı."));return}
+      box.appendChild(el("div","label",q+" yılında sinemalarda"));
+      var ucz=l.filter(yt).length;if(ucz)box.appendChild(el("p","ayna",ucz+" tanesi resmi YouTube kanallarında ücretsiz, en üstte."));
+      l.slice(0,25).forEach(function(f){satir(f,box)});
+    }).catch(function(){if(n!==qn)return;box.innerHTML="";box.appendChild(el("div","msg","Arama şu an yapılamadı. İnternet bağlantını kontrol et."))});
+    return;
+  }
   var qn2=norm(q);
   Promise.all([
     tmdb("/search/movie",{query:q,include_adult:"false"}),
