@@ -237,6 +237,25 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;st
 .btns .main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .close{position:absolute;right:14px;top:14px;z-index:2;width:38px;height:38px;border-radius:50%;background:rgba(22,17,26,.7);backdrop-filter:blur(6px);font-size:18px}
 .hide{display:none!important}
+.tah{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:13px 14px;border-radius:16px;background:color-mix(in srgb,var(--c) 11%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 38%,transparent);text-align:left;color:var(--text);animation:trin .4s ease}
+.tah>i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
+.tah b{display:block;font-size:14.5px;font-weight:600;line-height:1.3}
+.tah small{display:block;font-size:13px;color:var(--muted);margin-top:2px;line-height:1.3}
+.tah em{margin-left:auto;font-style:normal;color:var(--c);font-size:20px;line-height:1}
+.ykn{display:flex;align-items:center;gap:13px;width:100%;margin:26px 0 0;padding:10px 14px 10px 10px;border-radius:16px;background:var(--surface);border:1px solid var(--line);text-align:left;color:var(--text);animation:trin .4s ease}
+.ykn img{width:44px;height:66px;border-radius:8px;object-fit:cover;flex:none;background:var(--surface2)}
+.ykn>div{min-width:0}
+.ykn .yu{display:flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.14em;color:var(--muted);font-weight:600}
+.ykn .yu i{width:7px;height:7px;border-radius:50%;background:#E5484D;animation:yknn 1.6s ease-in-out infinite}
+.ykn b{display:block;font-size:15px;font-weight:600;margin:4px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ykn small{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes yknn{50%{opacity:.2}}
+.dual .tah,.dual .ykn{display:none}
+.kalkan{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px;background:rgba(11,8,13,.96);color:#fff;text-align:center;animation:trin .35s ease}
+.kalkan b{font-size:19px;font-weight:600}
+.kalkan span{font-size:13.5px;opacity:.7;max-width:290px;line-height:1.45}
+.kalkan button{margin-top:8px;padding:9px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#fff;font-size:14px;background:transparent}
+.ksonra{color:#fff;opacity:.6;font-size:13.5px;margin:0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .intro{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;transition:opacity .42s ease}
@@ -301,6 +320,7 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;st
       <button class="mini" id="kararsiz" aria-label="Kararsızım, bana birini seç"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/><circle cx="9" cy="15" r="1" fill="currentColor"/></svg><span>Kararsızım</span></button>
       <button class="mini" id="birlikte" aria-label="Birlikte izleyelim"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg><span>Birlikte izleyelim</span></button>
     </div>
+    <button class="tah hide" id="tah"></button>
     <div class="moods" id="moods"></div>
     <div class="label">Ne kadar vaktin var?</div>
     <div class="chips" id="sure"></div>
@@ -308,6 +328,7 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;st
     <div class="chips" id="kim"></div>
     <button class="cta" id="go" disabled>Filmleri getir</button>
     <p class="sub hide" id="bmsg" style="margin-top:12px"></p>
+    <button class="ykn hide" id="ykn"></button>
   </div>
 
   <div id="step2" class="hide">
@@ -1373,7 +1394,7 @@ function ytApi(){
 function altyazi(){
   ytApi().then(function(){
     var fr=$("trf");if(!fr)return;var bitti=false;
-    var p=new YT.Player(fr,{events:{onApiChange:function(){
+    var p=new YT.Player(fr,{events:{onStateChange:function(ev){if(ev.data===1)kalkanIzle(p)},onApiChange:function(){
       if(bitti)return;
       try{
         var l=p.getOption("captions","tracklist")||[];if(!l.length)return;bitti=true;
@@ -1382,6 +1403,21 @@ function altyazi(){
       }catch(e){}
     }}});
   }).catch(function(){});
+}
+/* Spoiler kalkani: uzun fragman 40. saniyede durur */
+function kalkanIzle(p){
+  if(p._k||p._serbest)return;
+  p._k=setInterval(function(){
+    if(!$("trf")){clearInterval(p._k);return}
+    try{var d=p.getDuration(),t=p.getCurrentTime();
+      if(d>=75&&t>=40){p.pauseVideo();clearInterval(p._k);kalkanGoster(p)}}catch(e){}
+  },400);
+}
+function kalkanGoster(p){
+  var b=document.querySelector("#trl .trbox");if(!b||$("kalkan"))return;
+  var k=el("div","kalkan",'<b>Gerisini filme sakla</b><span>Fragmanların sonu çoğu zaman filmin sürprizlerini anlatır. Burada durduk.</span><button id="kdev">Yine de devam et</button>');k.id="kalkan";
+  b.appendChild(k);
+  $("kdev").onclick=function(){p._serbest=1;p._k=null;k.remove();try{p.playVideo()}catch(e){}};
 }
 function fragKapat(sessiz){
   var o=$("trl");if(!o)return;
@@ -1605,7 +1641,7 @@ if(MAIL){var fb=$("fb");fb.href="mailto:"+MAIL+"?subject="+encodeURIComponent("F
 $("go").onclick=function(){
   if(S.mode==="davetci"){davetGonder();return}
   if(S.mode==="davetli"){S.mood2=S.davet;S.sure="fark";S.kim="iki";goster();return}
-  S.mode=null;S.mood2=null;goster();
+  S.mode=null;S.mood2=null;ritimYaz();goster();
 };
 /* Yanlislikla "Baska oner"e basinca: kisa bir sure onceki uc filme donus */
 var ONC=null,HAZIR=null,oncT=null;
@@ -1623,7 +1659,7 @@ function secimSifirla(){
 function Z(){var h=new Date().getHours();return h>=5&&h<17?{b:"Bugün",y:"bugüne"}:h>=17&&h<22?{b:"Bu akşam",y:"bu akşama"}:{b:"Bu gece",y:"bu geceye"}}
 var SELAMLAR=["Bugün nasılsın?","Bu akşam nasılsın?","Bu gece nasılsın?"];
 function selamYaz(){var e=$("h1a");if(e&&SELAMLAR.indexOf(e.textContent)>=0)e.textContent=Z().b+" nasılsın?"}
-document.addEventListener("visibilitychange",function(){if(!document.hidden)selamYaz()});
+document.addEventListener("visibilitychange",function(){if(!document.hidden){selamYaz();tahYaz();kanalYaz()}});
 function modSifirla(){
   var dual=dualMod();
   S.mode=null;S.mood2=null;S.davet=null;S.davetPF=null;S.davetGor=null;S.davetListe=null;
@@ -1632,6 +1668,7 @@ function modSifirla(){
   $("go").textContent="Filmleri getir";$("bvaz").classList.add("hide");$("bmsg").classList.add("hide");
   if(dual)secimSifirla();
   if(S.onceki){S.mood=S.onceki.mood;S.sure=S.onceki.sure;S.kim=S.onceki.kim;S.onceki=null;check()}
+  tahYaz();kanalYaz();
 }
 var KISA={sakin:"Dinlenmek",neseli:"Neşeli",duygusal:"Duygusal",heyecan:"Heyecan",dusunce:"Düşünmek"};
 function moodPill(on,id){var m=moodOf(id);return '<span class="mp" style="--c:'+m.c+'"><i></i>'+(on?on+" · ":"")+KISA[id]+'</span>'}
@@ -1698,7 +1735,84 @@ $("paylas").onclick=function(){
 
 selamYaz();
 buildChoices();
-setTimeout(function(){ytYukle().then(platYenile)},3000);
+setTimeout(function(){ytYukle().then(function(y){var r=platYenile(y);kanalYaz();return r})},3000);
+setInterval(function(){if(!document.hidden)kanalYaz()},60000);
+/* ===== FILMODA BILDI: gun + saat ritmi, sadece telefonda tutulur ===== */
+var RKEY="filmoda_ritim";
+function ritimAl(){try{var r=JSON.parse(localStorage.getItem(RKEY)||"[]");return Array.isArray(r)?r:[]}catch(e){return []}}
+function dilim(dt){var h=dt.getHours();return h>=5&&h<17?0:h>=17&&h<22?1:2}
+function ritimYaz(){
+  if(S.mode||!S.mood)return;
+  var dt=new Date(),r=ritimAl();
+  r.push({g:dt.getDay(),s:dilim(dt),m:S.mood,u:S.sure,k:S.kim});
+  if(r.length>80)r=r.slice(-80);
+  try{localStorage.setItem(RKEY,JSON.stringify(r))}catch(e){}
+}
+var GUNLER=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"],DILIM=["günleri","akşamları","geceleri"],DILIM2=["Gündüzleri","Akşamları","Geceleri"];
+var RSOZ={sakin:"dinlenmek istiyorsun",neseli:"gülmek istiyorsun",duygusal:"duygusal filmler seçiyorsun",heyecan:"heyecan istiyorsun",dusunce:"düşündüren filmler seçiyorsun"};
+function ritimTahmin(){
+  var r=ritimAl();if(r.length<5)return null;
+  var dt=new Date(),g=dt.getDay(),s=dilim(dt);
+  function en(l){var c={},b=null;l.forEach(function(x){c[x.m]=(c[x.m]||0)+1});Object.keys(c).forEach(function(k){if(!b||c[k]>c[b])b=k});return b?{m:b,n:c[b],t:l.length}:null}
+  function sonuc(l,t,ne){var o=l.filter(function(x){return x.m===t.m});return {m:t.m,ne:ne,son:o[o.length-1]}}
+  var a=r.filter(function(x){return x.g===g&&x.s===s}),t=en(a);
+  if(t&&t.n>=2&&t.n/t.t>=.6&&RSOZ[t.m])return sonuc(a,t,GUNLER[g]+" "+DILIM[s]);
+  a=r.filter(function(x){return x.s===s});t=en(a);
+  if(t&&t.n>=3&&t.n/t.t>=.6&&RSOZ[t.m])return sonuc(a,t,DILIM2[s]);
+  return null;
+}
+function tahYaz(){
+  var e=$("tah");if(!e)return;var t=S.mode?null:ritimTahmin();
+  if(!t){e.classList.add("hide");return}
+  var m=moodOf(t.m);e.style.setProperty("--c",m.c);
+  e.innerHTML='<i></i><span><b>'+t.ne+' genelde '+RSOZ[t.m]+'.</b><small>Bu sefer de öyleyse dokun, üç filmin hazır.</small></span><em aria-hidden="true">›</em>';
+  e.classList.remove("hide");
+  e.onclick=function(){
+    S.mood=t.m;S.sure=(t.son&&t.son.u)||"fark";S.kim=(t.son&&t.son.k)||"tek";
+    [].forEach.call($("moods").children,function(b,i){b.setAttribute("aria-pressed",String(MOODS[i].id===S.mood))});
+    [].forEach.call($("sure").children,function(b,i){b.setAttribute("aria-pressed",String(SURE[i].id===S.sure))});
+    [].forEach.call($("kim").children,function(b,i){b.setAttribute("aria-pressed",String(KIM[i].id===S.kim))});
+    check();$("go").onclick();
+  };
+}
+/* ===== YESILCAM KANALI: saate gore herkes icin ayni yayin akisi (sunucu yok) ===== */
+function kanalAkis(){
+  if(!YTK)return null;
+  var T=Date.now()+3*3600e3,gun=Math.floor((T-5*3600e3)/864e5),t=gun*864e5+5*3600e3;
+  var L=Object.keys(YTK.m).map(function(id){return YTK.m[id]}).filter(function(y){var f=y.f;return f._dk>=65&&f._dk<=150&&f.vote_average>=6&&f.vote_count>=10}).sort(function(a,b){return a.f.id-b.f.id});
+  if(L.length<3)return null;
+  var sd=(gun*2654435761)>>>0;
+  function rnd(){sd=(sd+0x6D2B79F5)>>>0;var z=sd;z=Math.imul(z^(z>>>15),z|1);z^=z+Math.imul(z^(z>>>7),z|61);return ((z^(z>>>14))>>>0)/4294967296}
+  for(var i=L.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1)),x=L[i];L[i]=L[j];L[j]=x}
+  for(var n=0;n<500;n++){
+    var y=L[n%L.length],bit=t+y.f._dk*60e3;
+    if(T<bit){
+      var nx=L[(n+1)%L.length],d=new Date(bit),sn=Math.floor((T-t)/1000);
+      return {y:y,sn:sn,dk:Math.floor(sn/60),n:nx,ss:("0"+d.getUTCHours()).slice(-2)+"."+("0"+d.getUTCMinutes()).slice(-2)};
+    }
+    t=bit;
+  }
+  return null;
+}
+function kanalYaz(){
+  var e=$("ykn");if(!e)return;var a=S.mode?null:kanalAkis();
+  if(!a){e.classList.add("hide");return}
+  var f=a.y.f;
+  e.innerHTML=(f.poster_path?'<img src="'+IMG+'w185'+f.poster_path+'" alt="" loading="lazy" onerror="this.remove()">':'')+'<div><span class="yu"><i></i>YEŞİLÇAM KANALI · ŞU AN</span><b>'+esc(f.title)+'</b><small>'+(a.dk+1)+'. dakikada · Sonra '+a.ss+' '+esc(a.n.f.title)+'</small></div>';
+  e.setAttribute("aria-label","Yeşilçam Kanalı, şu an "+f.title+", "+(a.dk+1)+". dakikada");
+  e.onclick=kanalAc;e.classList.remove("hide");
+}
+function kanalAc(){
+  var a=kanalAkis();if(!a)return;fragKapat(true);
+  var f=a.y.f,o=el("div","trl");o.id="trl";
+  if(f.poster_path)o.style.setProperty("--bd","url("+IMG+"w500"+f.poster_path+")");
+  var url="https://www.youtube.com/watch?v="+encodeURIComponent(a.y.v)+"&t="+a.sn+"s";
+  o.innerHTML='<div class="trbg"></div><button class="close" id="trc" aria-label="Kapat">✕</button><div class="trhead"><span>YEŞİLÇAM KANALI · ŞU AN YAYINDA</span><b>'+esc(f.title)+'</b><i>'+yil(f.release_date)+' · '+(a.dk+1)+'. dakikadan · '+esc(a.y.ki)+' resmi kanalından, ücretsiz</i></div><div class="trbox"><iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(a.y.v)+'?autoplay=1&playsinline=1&rel=0&hl=tr&start='+a.sn+'" id="trf" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="Yeşilçam Kanalı"></iframe></div><p class="ksonra">Sonra '+a.ss+' · '+esc(a.n.f.title)+'</p><a class="trlink" href="'+url+'" target="_blank" rel="noopener">Oynamıyorsa YouTube\'da aç</a>';
+  document.body.appendChild(o);
+  $("trc").onclick=function(){fragKapat()};
+  history.pushState({tr:1},"");
+}
+tahYaz();
 /* ===== YENILIKLER TURU (v1.1): guncellemeden sonra bir kez, adim adim gosterir ===== */
 (function(){
   var SURUM="1.4",KEY="filmoda_yenilik";
