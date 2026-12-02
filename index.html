@@ -251,10 +251,6 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;st
 .ykn small{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes yknn{50%{opacity:.2}}
 .dual .tah,.dual .ykn{display:none}
-.kalkan{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px;background:rgba(11,8,13,.96);color:#fff;text-align:center;animation:trin .35s ease}
-.kalkan b{font-size:19px;font-weight:600}
-.kalkan span{font-size:13.5px;opacity:.7;max-width:290px;line-height:1.45}
-.kalkan button{margin-top:8px;padding:9px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#fff;font-size:14px;background:transparent}
 .ksonra{color:#fff;opacity:.6;font-size:13.5px;margin:0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -1394,7 +1390,7 @@ function ytApi(){
 function altyazi(){
   ytApi().then(function(){
     var fr=$("trf");if(!fr)return;var bitti=false;
-    var p=new YT.Player(fr,{events:{onStateChange:function(ev){if(ev.data===1)kalkanIzle(p)},onApiChange:function(){
+    var p=new YT.Player(fr,{events:{onApiChange:function(){
       if(bitti)return;
       try{
         var l=p.getOption("captions","tracklist")||[];if(!l.length)return;bitti=true;
@@ -1403,21 +1399,6 @@ function altyazi(){
       }catch(e){}
     }}});
   }).catch(function(){});
-}
-/* Spoiler kalkani: uzun fragman 40. saniyede durur */
-function kalkanIzle(p){
-  if(p._k||p._serbest)return;
-  p._k=setInterval(function(){
-    if(!$("trf")){clearInterval(p._k);return}
-    try{var d=p.getDuration(),t=p.getCurrentTime();
-      if(d>=75&&t>=40){p.pauseVideo();clearInterval(p._k);kalkanGoster(p)}}catch(e){}
-  },400);
-}
-function kalkanGoster(p){
-  var b=document.querySelector("#trl .trbox");if(!b||$("kalkan"))return;
-  var k=el("div","kalkan",'<b>Gerisini filme sakla</b><span>Fragmanların sonu çoğu zaman filmin sürprizlerini anlatır. Burada durduk.</span><button id="kdev">Yine de devam et</button>');k.id="kalkan";
-  b.appendChild(k);
-  $("kdev").onclick=function(){p._serbest=1;p._k=null;k.remove();try{p.playVideo()}catch(e){}};
 }
 function fragKapat(sessiz){
   var o=$("trl");if(!o)return;
