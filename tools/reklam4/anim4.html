@@ -1,0 +1,139 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;background:#120b17;overflow:hidden;font-family:'Poppins',sans-serif}
+#st{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;background:linear-gradient(180deg,#1d1223 0%,#130b19 60%,#0e0812 100%)}
+.abs{position:absolute;left:0;top:0;will-change:transform,opacity}
+#bk{position:absolute;left:0;top:0}
+#room{width:1080px;height:1920px;transform-origin:540px 915px}
+#phone{width:700px;height:1244px;left:-350px;top:-622px;border-radius:70px;border:12px solid #2c2232;background:#17101a;overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.65),0 0 0 2px #3b2f44}
+#scr{position:absolute;left:-5px;top:0;width:686px;height:1220px}
+#scr img{position:absolute;left:0;top:0;width:686px;height:1220px;opacity:0}
+.rip{position:absolute;border-radius:50%;border:6px solid #f3a0b4;background:rgba(243,160,180,.25);width:64px;height:64px;margin:-32px 0 0 -32px;opacity:0}
+.ring{position:absolute;border-radius:26px;box-shadow:0 0 0 6px #f3a0b4,0 0 50px 12px rgba(243,160,180,.65);opacity:0}
+.card{width:340px;height:510px;left:-170px;top:-255px;border-radius:34px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 70px rgba(243,160,180,.28)}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.pill{width:820px;height:176px;left:-410px;top:-88px;border-radius:88px;background:rgba(255,255,255,.09);border:3px solid rgba(243,160,180,.55);display:flex;align-items:center;padding-left:30px;gap:36px;color:#fff;font-weight:700;font-size:82px;box-shadow:0 20px 70px rgba(0,0,0,.45),0 0 60px rgba(243,160,180,.2)}
+.ic{width:118px;height:118px;border-radius:50%;background:linear-gradient(135deg,#f3a0b4,#e0708d);display:flex;align-items:center;justify-content:center;flex:none}
+.cap{width:1000px;left:-500px;top:-60px;height:120px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-weight:700;font-size:62px;letter-spacing:-1px;line-height:1.05;white-space:nowrap}
+.cap b{color:#f3a0b4;font-weight:700}
+#flash{position:absolute;left:0;top:0;width:1080px;height:1920px;background:radial-gradient(circle at 50% 48%,#fff6f2 0%,#ffd9e0 45%,#f3a0b4 100%);opacity:0}
+#fade{position:absolute;left:0;top:0;width:1080px;height:1920px;background:#0e0812;opacity:0}
+#gp{width:700px;height:160px;left:-350px;top:-80px;border-radius:80px;background:#fff;display:flex;align-items:center;justify-content:center;gap:28px;color:#17101a;font-weight:700;font-size:58px;box-shadow:0 24px 80px rgba(0,0,0,.5),0 0 80px rgba(243,160,180,.35)}
+.heart{width:90px;height:90px;left:-45px;top:-45px}
+</style></head><body><div id="st">
+<canvas id="bk" width="1080" height="1920"></canvas>
+<div id="room" class="abs"><svg width="1080" height="1920" viewBox="0 0 1080 1920">
+<defs><radialGradient id="tvg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff3ec"/><stop offset=".25" stop-color="#ffc9a8" stop-opacity=".85"/><stop offset=".6" stop-color="#e0708d" stop-opacity=".35"/><stop offset="1" stop-color="#e0708d" stop-opacity="0"/></radialGradient>
+<linearGradient id="scrg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3d2"/><stop offset="1" stop-color="#f3a0b4"/></linearGradient>
+<linearGradient id="flr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1830"/><stop offset="1" stop-color="#0b0710"/></linearGradient></defs>
+<rect y="1560" width="1080" height="360" fill="url(#flr)"/>
+<ellipse id="glow" cx="540" cy="915" rx="900" ry="760" fill="url(#tvg)" opacity="0"/>
+<rect x="262" y="742" width="556" height="346" rx="26" fill="#0a0710"/>
+<rect id="scrn" x="278" y="758" width="524" height="314" rx="14" fill="url(#scrg)" opacity="0"/>
+<rect x="500" y="1088" width="80" height="60" fill="#0a0710"/><rect x="420" y="1140" width="240" height="18" rx="9" fill="#0a0710"/>
+<g id="sofa" fill="#09060d">
+<rect x="70" y="1440" width="200" height="240" rx="80"/><rect x="810" y="1440" width="200" height="240" rx="80"/>
+<rect x="150" y="1360" width="780" height="300" rx="110"/><rect x="110" y="1520" width="860" height="180" rx="70"/>
+<circle cx="440" cy="1255" r="64"/><rect x="362" y="1312" width="156" height="170" rx="70"/>
+<circle cx="660" cy="1268" r="60"/><rect x="590" y="1322" width="140" height="160" rx="64"/>
+</g></svg></div>
+<div id="logo" class="abs"><img src="../../icon-512.png" style="position:absolute;left:-150px;top:-235px;width:300px;height:300px;border-radius:70px;box-shadow:0 30px 90px rgba(0,0,0,.5),0 0 90px rgba(243,160,180,.45)"><div style="position:absolute;left:-400px;top:90px;width:800px;text-align:center;color:#fff;font-weight:700;font-size:140px;letter-spacing:-3px;line-height:1">Filmoda</div></div>
+<div id="phone" class="abs"><div id="scr"></div></div>
+<div id="c1" class="abs card"><img src="../../ai/sahne4/kart1p.jpg"></div>
+<div id="c2" class="abs card"><img src="../../ai/sahne4/kart2p.jpg"></div>
+<div id="c3" class="abs card"><img src="../../ai/sahne4/kart3p.jpg"></div>
+<div id="capA" class="abs cap"></div><div id="capB" class="abs cap"></div>
+<div id="p1" class="abs pill"><div class="ic"><svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>Ücretsiz</div>
+<div id="p2" class="abs pill"><div class="ic"><svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7.5 15v-3.2a1.5 1.5 0 0 1 3 0V15M7.5 13.6h3M13 9.5v5.5M13 9.5h1.4a2.7 2.7 0 0 1 0 5.5H13"/><path d="M3 21L21 3" stroke-width="3"/></svg></div>Reklamsız</div>
+<div id="p3" class="abs pill"><div class="ic"><svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/><path d="M3 21L21 3" stroke-width="3"/></svg></div>Üyeliksiz</div>
+<div id="eicon" class="abs"><img src="../../icon-512.png" style="position:absolute;left:-170px;top:-170px;width:340px;height:340px;border-radius:80px;box-shadow:0 30px 100px rgba(0,0,0,.55),0 0 110px rgba(243,160,180,.5)"></div>
+<div id="ename" class="abs" style="width:900px;left:-450px;top:-70px;text-align:center;color:#fff;font-weight:700;font-size:150px;letter-spacing:-3px;line-height:1">Filmoda</div>
+<div id="gp" class="abs"><svg width="64" height="64" viewBox="0 0 24 24"><path d="M4 2.5v19l16-9.5z" fill="#e0708d"/><path d="M4 2.5l10.5 9.5L4 21.5z" fill="#f3a0b4"/><path d="M14.5 12l2.8-2.8L20 12l-2.7 2.8z" fill="#ffd9e0"/></svg><span>Google Play'de</span></div>
+<div id="tag" class="abs" style="width:900px;left:-450px;top:-30px;text-align:center;color:#f3a0b4;font-weight:600;font-size:50px">Ruh haline göre üç film</div>
+<div id="flash"></div><div id="fade"></div>
+</div>
+<script>
+const LAND=location.search.includes('land');
+const W=LAND?1920:1080,H=LAND?1080:1920;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const eo=u=>1-Math.pow(1-u,3), eio=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2, ei=u=>u*u*u;
+const bk=u=>{const c1=1.3,c3=c1+1;return 1+c3*Math.pow(u-1,3)+c1*Math.pow(u-1,2)};
+function kf(t,p,ez){if(t<=p[0][0])return p[0][1];for(let i=0;i<p.length-1;i++){const[a,x]=p[i],[b,y]=p[i+1];if(t<b){let u=(t-a)/(b-a);if(ez)u=ez(u);return x+(y-x)*u}}return p[p.length-1][1]}
+const pop=(t,t0,d=.6)=>t<t0?0:bk(clamp((t-t0)/d,0,1));
+const win=(t,a,b,fi=.3,fo=.3)=>t<a||t>b?0:Math.min(clamp((t-a)/fi,0,1),clamp((b-t)/fo,0,1));
+const $=id=>document.getElementById(id);
+[document.documentElement,document.body,$('st'),$('flash'),$('fade')].forEach(e=>{e.style.width=W+'px';e.style.height=H+'px'});$('bk').width=W;$('bk').height=H;
+// YERLESIM
+const C=LAND?{room:[420,-420],logoBig:[960,560],logoSm:[480,300,.62],phone:[1400,540],phoneSc:.8,phoneIn:[1400,1600],
+ cx:[1150,1400,1650],cy:[560,520,560],cs:.82,cap:[560,720],pill:[960,[250,540,830]],ei:[960,380],en:[960,650],gp:[960,840],tg:[960,975]}
+ :{room:[0,0],logoBig:[540,930],logoSm:[540,175,.36],phone:[540,1000],phoneSc:1,phoneIn:[540,2400],
+ cx:[190,540,890],cy:[990,930,990],cs:1,cap:[540,1745],pill:[540,[700,940,1180]],ei:[540,790],en:[540,1070],gp:[540,1290],tg:[540,1470]};
+// ZAMAN CIZELGESI (seslendirme cumlelerine gore)
+const F=3.74, END=26.1, TOT=29.8;
+const SCREENS=[['ana',4.5],['secim',5.2],['sonuc',5.85],['detay2',7.3],['detay',8.45],['ana_ykn',10.55],['kanal',13.05],['ara1975',14.25],['sonuc_gonder',17.1],['secki',18.6],['ana',19.4]];
+const S=1220/1920; // ekran goruntusu -> telefon ici olcek
+const TAPS=[[4.95,792,1194],[5.6,540,1129],[12.85,540,1428],[18.4,540,1034]];
+const RINGS=[[7.45,8.4,54,595,972,330],[8.6,10.2,509,772,352,78],[11.65,12.8,54,1296,972,264],[14.6,15.6,54,234,972,162],[15.75,17.0,54,505,972,75],[17.45,18.35,224,976,632,116],[19.75,21.85,54,685,972,254]];
+const CAPS=[[4.6,5.75,'Nasıl <b>hissediyorsun?</b>'],[5.85,7.2,'Sana göre <b>3 film</b>'],[7.3,10.45,'Nerede izlenir, <b>kaçta biter</b>'],[10.6,14.1,'<b>Yeşilçam Kanalı</b> şu an yayında'],[14.25,17.0,'Bir yıl yaz: <b>1975</b>'],[17.1,19.3,'Üç filmi <b>sevdiğine gönder</b>'],[19.4,21.95,'Filmoda seni <b>tanır</b>']];
+const CARDS=[['c',[6.0,6.25,6.5],7.15]];
+const scr=$('scr');const IM={};SCREENS.forEach(s=>{if(IM[s[0]])return;const i=document.createElement('img');i.src='../../ai/sahne4/'+s[0]+'.png';scr.appendChild(i);IM[s[0]]=i});
+const rips=TAPS.map(()=>{const r=document.createElement('div');r.className='rip';scr.appendChild(r);return r});
+const rings=RINGS.map(()=>{const r=document.createElement('div');r.className='ring';scr.appendChild(r);return r});
+function place(el,x,y,s,o,rot,blur){el.style.transform=`translate(${x}px,${y}px) scale(${s})${rot?` rotate(${rot}deg)`:''}`;el.style.opacity=o;el.style.filter=blur?`blur(${blur}px)`:'none'}
+const bkc=$('bk').getContext('2d');const P=[];let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+for(let i=0;i<34;i++)P.push({x:rnd()*W,y:rnd()*H,r:24+rnd()*70,v:12+rnd()*24,a:.07+rnd()*.16,h:rnd()<.6?[243,160,180]:[255,196,140],ph:rnd()*6.28});
+function bokeh(t,k){bkc.clearRect(0,0,W,H);P.forEach(p=>{const y=((p.y-p.v*t)%H+H)%H,x=p.x+Math.sin(t*.5+p.ph)*30,a=p.a*k*(.75+.25*Math.sin(t*1.1+p.ph));const g=bkc.createRadialGradient(x,y,0,x,y,p.r);g.addColorStop(0,`rgba(${p.h},${a})`);g.addColorStop(1,`rgba(${p.h},0)`);bkc.fillStyle=g;bkc.beginPath();bkc.arc(x,y,p.r,0,6.3);bkc.fill()})}
+let capCur=-1;
+function render(t){
+ // oda girisi
+ const tv=kf(t,[[0,.18],[1.6,.3],[3.0,.55],[F-.1,1]],eio);
+ $('sofa').style.filter='drop-shadow(0 -5px 2px rgba(255,196,176,'+(.7*clamp(tv,0,1))+'))';
+ $('glow').setAttribute('opacity',clamp(tv,0,1));$('scrn').setAttribute('opacity',clamp(tv+.1,0,1));
+ const cam=1+.05*clamp(t/F,0,1)+kf(t,[[F-.45,0],[F+.05,9]],ei);
+ place($('room'),C.room[0],C.room[1],cam,t<F+.1?1:0);
+ bokeh(t,t<F?.55:1);
+ $('flash').style.opacity=kf(t,[[F-.3,0],[F,1],[F+.55,0]],eo);
+ // logo: once buyuk, sonra ustte kucuk; rozetlerde kaybolur
+ const lp=t<F?0:pop(t,F,.7);
+ const ls=kf(t,[[4.3,1],[5.0,C.logoSm[2]]],eio), lx=kf(t,[[4.3,C.logoBig[0]],[5.0,C.logoSm[0]]],eio), ly=kf(t,[[4.3,C.logoBig[1]],[5.0,C.logoSm[1]]],eio);
+ place($('logo'),lx,ly,ls*lp,t<22.15?1:kf(t,[[22.15,1],[22.45,0]]));
+ // telefon
+ const pin=kf(t,[[4.4,0],[5.15,1]],eo);
+ const px=C.phoneIn[0]+(C.phone[0]-C.phoneIn[0])*pin, py=C.phoneIn[1]+(C.phone[1]-C.phoneIn[1])*pin;
+ let foc=0;CARDS.forEach(([k,ts,out])=>{foc=Math.max(foc,win(t,ts[0]-.25,out+.1,.45,.45))});
+ const pOut=eo(clamp((t-22.1)/.45,0,1));
+ place($('phone'),px,py+40*pOut,(1-.1*foc-.12*pOut)*C.phoneSc*(1+.012*Math.sin(t*.4)),t<4.4?0:(1-.68*foc)*(1-pOut),0,10*foc+14*pOut);
+ // ekranlar (yumusak gecis)
+ let shown=null;SCREENS.forEach(([n,a],i)=>{if(t>=a)shown=i});
+ Object.values(IM).forEach(im=>{im.style.opacity=0;im.style.zIndex=0});
+ if(shown!==null){const [n,a]=SCREENS[shown];const u=clamp((t-a)/.32,0,1);
+  if(shown>0&&u<1){const pv=IM[SCREENS[shown-1][0]];if(pv!==IM[n]){pv.style.opacity=1;pv.style.zIndex=1}}
+  IM[n].style.opacity=shown===0?1:eo(u);IM[n].style.zIndex=2;
+  // kucuk kaydirma hissi
+  IM[n].style.transform=`translateY(${(1-eo(u))*26}px)`;}
+ // dokunuslar
+ TAPS.forEach(([tt,x,y],i)=>{const r=rips[i],u=clamp((t-tt)/.6,0,1);r.style.left=(x*S)+'px';r.style.top=(y*S)+'px';r.style.zIndex=5;r.style.opacity=(t>=tt&&t<tt+.6)?(1-u)*.95:0;r.style.transform=`scale(${.6+2.2*eo(u)})`});
+ RINGS.forEach(([a,b,x,y,w,h],i)=>{const r=rings[i];r.style.zIndex=4;r.style.left=(x*S-6)+'px';r.style.top=(y*S-6)+'px';r.style.width=(w*S+12)+'px';r.style.height=(h*S+12)+'px';r.style.opacity=win(t,a,b,.25,.3)*(.75+.25*Math.sin((t-a)*7))});
+ // kartlar
+ CARDS.forEach(([k,ts,out])=>{ts.forEach((ct,i)=>{const e=$(k+(i+1)),s=pop(t,ct,.7),ex=kf(t,[[out,0],[out+.4,1]],ei);const fy=Math.sin(t*1.6+i)*5;
+  place(e,C.cx[i],C.cy[i]+fy+ex*(LAND?500:700)+kf(t,[[ct,60],[ct+.5,0]],eo),Math.max(s,0)*(i==1?1.1:1)*C.cs,t>=out+.45||t<ct?0:1,[-7,0,7][i]*(t<ct+.6?kf(t,[[ct,2],[ct+.6,1]],eo):1))})});
+ // altyazi basliklari (iki katman, yumusak gecis)
+ let ci=-1;CAPS.forEach((c,i)=>{if(t>=c[0]&&t<c[1]+.35)ci=i});
+ const A=$('capA'),B=$('capB');
+ if(ci>=0){const [a,b,txt]=CAPS[ci];if(A.dataset.i!=ci){A.innerHTML='<span>'+txt+'</span>';A.dataset.i=ci}
+  const o=win(t,a,b+.3,.3,.3),u=eo(clamp((t-a)/.45,0,1));place(A,C.cap[0],C.cap[1]+(1-u)*28,1,o);}else A.style.opacity=0;
+ B.style.opacity=0;
+ // rozetler
+ const PT=[23.35,24.33,25.28],pO=25.8;
+ PT.forEach((bt,i)=>{const e=$('p'+(i+1));const s=pop(t,bt,.65),ex=kf(t,[[pO,0],[pO+.3,1]],ei);
+  place(e,C.pill[0]+kf(t,[[bt,i%2?-90:90],[bt+.5,0]],eo),C.pill[1][i],s*(1-.12*ex),(t<bt||t>=pO+.35?0:1)*(1-ex))});
+ // bitis
+ const ep=pop(t,END,.7);
+ place($('eicon'),C.ei[0],C.ei[1],ep,t>=END?1:0);
+ place($('ename'),C.en[0],C.en[1]+kf(t,[[END+.15,40],[END+.6,0]],eo),1,kf(t,[[END+.15,0],[END+.6,1]]));
+ place($('gp'),C.gp[0],C.gp[1]+kf(t,[[26.95,50],[27.45,0]],eo),1,kf(t,[[26.95,0],[27.4,1]]));
+ place($('tag'),C.tg[0],C.tg[1],1,kf(t,[[27.6,0],[28.1,1]]));
+ $('fade').style.opacity=kf(t,[[TOT-.5,0],[TOT,1]]);
+}
+window.render=render;window.ready=Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=r;i.onerror=r})));
+</script></body></html>
