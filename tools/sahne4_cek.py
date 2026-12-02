@@ -27,7 +27,7 @@ def yeni(b, ek="", url="index.html"):
     c.grant_permissions(["clipboard-read","clipboard-write"])
     pg = c.new_page(); pg.clock.set_system_time(SAAT)
     pg.add_init_script("localStorage.setItem('filmoda_ob','1');localStorage.setItem('filmoda_intro','1');localStorage.setItem('filmoda_yenilik','1.4');localStorage.setItem('filmoda_ritim',%s);"%json.dumps(RITIM)+ek)
-    pg.goto("http://127.0.0.1:8197/"+url); pg.wait_for_selector("#moods .mood", timeout=20000); pg.wait_for_timeout(4200)  # intro + Yesilcam katalogu (3 sn)
+    pg.goto("http://127.0.0.1:8197/"+url); pg.wait_for_selector("#moods .mood", state="attached", timeout=20000); pg.wait_for_timeout(4200)  # intro + Yesilcam katalogu (3 sn)
     pg.evaluate("var o=document.getElementById('intro');if(o)o.classList.add('hide');var k=document.getElementById('bayk');if(k&&!document.getElementById('bay').classList.contains('hide'))k.click()")
     pg.wait_for_timeout(500)
     return pg
