@@ -1185,14 +1185,14 @@ function listedenAday(){
 var acNo=0; /* yalnizca en son acilan paneli ciz: gec gelen eski cevap yok sayilir */
 function ac(f){
   var no=++acNo;
-  S.opened=S.opened||{};S.opened[f.id]=1;sinyal("op",f.genre_ids,f.id);
+  if(!f._ornek){S.opened=S.opened||{};S.opened[f.id]=1;sinyal("op",f.genre_ids,f.id);}
   var sh=$("sheet");
   sh.innerHTML='<button class="close" id="cl" aria-label="Kapat">✕</button><div class="hero"></div><div class="sbody"><h2>'+esc(f.title||f.t)+'</h2><p class="ov" style="opacity:.6">Yükleniyor…</p></div>';
   sh.scrollTop=0;
   $("scrim").classList.add("on");sh.classList.add("on");$("cl").onclick=kapat;$("cl").focus();
   if(!(history.state&&history.state.sheet))history.pushState({sheet:1},"");
   detayGetir(f.id).then(function(d){
-    try{ozellik(d);l2Save();ogren(f,.3,d)}catch(e){}
+    if(!f._ornek)try{ozellik(d);l2Save();ogren(f,.3,d)}catch(e){}
     return (d.overview?Promise.resolve(d):fetch(API+"/movie/"+f.id+"?language=en-US&api_key="+KEY).then(function(r){return r.json()}).then(function(e){d.overview=e.overview||"";d._en=!!e.overview;return d})).then(function(x){if(no===acNo)detay(x)});
   }).catch(function(){
     if(no!==acNo)return;
@@ -1709,7 +1709,7 @@ setTimeout(function(){ytYukle().then(platYenile)},3000);
   var eski=store.izlenecek.length||store.izlendi.length||Object.keys(T.shown||{}).length;
   function isaretle(){try{localStorage.setItem(KEY,SURUM)}catch(e){}}
   if(!eski&&!zorla){isaretle();return}
-  var ORNEK={id:581392,title:"Peninsula"};
+  var ORNEK={id:581392,title:"Peninsula",_ornek:1};
   function bekle(sec,ms){return new Promise(function(ok){var t0=Date.now();(function d(){var e=typeof sec==="function"?sec():document.querySelector(sec);if(e||Date.now()-t0>ms)return ok(e||null);setTimeout(d,120)})()})}
   var ac11=!gordu||gordu<"1.1",ac12=!gordu||gordu<"1.2";
   var DET=function(){if(!$("sheet").classList.contains("on")||!$("fad"))ac(ORNEK);return bekle("#fad",6000)};
@@ -1726,7 +1726,7 @@ setTimeout(function(){ytYukle().then(platYenile)},3000);
     {b:"Görünmeyen iyileştirmeler",h:"Arkada da toparlandık",p:"Türkiye'de hiçbir yerde izlenemeyen filmler artık önerilmiyor. Neşeli modda savaş filmi çıkmıyor, aynı seriden iki film yan yana gelmiyor, aile akşamları kişisel zevkine karışmıyor.",hedef:function(){return Promise.resolve(null)}}
   ];
   var A13=[
-    {b:"Orijinal ad",h:"İki adıyla da bul",p:"Türkçe adın altında filmin orijinal adı da yazar. Televizyonda hangi adla çıkıyorsa onunla ararsın; ona dokunursan o da kopyalanır.",hedef:function(){ac({id:278,title:"Esaretin Bedeli"});return bekle("#orj",6000).then(function(e){return e||document.querySelector("#sheet h2")})}},
+    {b:"Orijinal ad",h:"İki adıyla da bul",p:"Türkçe adın altında filmin orijinal adı da yazar. Televizyonda hangi adla çıkıyorsa onunla ararsın; ona dokunursan o da kopyalanır.",hedef:function(){ac({id:278,title:"Esaretin Bedeli",_ornek:1});return bekle("#orj",6000).then(function(e){return e||document.querySelector("#sheet h2")})}},
     {b:"Önceki üç film",h:"Yanlışlıkla mı bastın?",p:"“Başka öner”e basınca altta birkaç saniye “← Önceki üç filme dön” çıkar. Gözüne kestirdiğin film kaybolmaz.",hedef:function(){if($("sheet").classList.contains("on"))kapat();return Promise.resolve(null)}},
     {b:"Zevki sıfırla",h:"Baştan tanışalım",p:"Zevkin değiştiyse ya da telefonu başkası kullandıysa, Platformlarım'ın en altından önerileri sıfırlayabilirsin. Listen ve izlediklerin silinmez.",hedef:function(){pfAc();return bekle("#zs",1500)}}
   ];
