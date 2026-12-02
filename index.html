@@ -1485,7 +1485,7 @@ function renderListe(){
   var sira=arr.slice().reverse(),grup=null;
   if(tab==="izlenecek"){
     var pfn=PF.length?pfAdlar():null;
-    var rk=function(f){if(!f.pc)return 1;var a=pAdlar(f.pt||f.pl);if(!a.length)return 2;if(pfn&&!a.some(function(n){return pfn.indexOf(n)>=0}))return 1;return 0};
+    var rk=function(f){if(!f.pc)return 1;var a=pAdlar(f.pt||f.pl);if(!a.length)return f.pk?1:2;if(pfn&&!a.some(function(n){return pfn.indexOf(n)>=0}))return 1;return 0};
     sira=sira.map(function(f,i){return [rk(f),i,f]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]}).map(function(x){return x[2]});
     grup=rk;
   }
