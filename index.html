@@ -16,6 +16,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script>/* Acilis animasyonu: uygulama her sifirdan acildiginda oynar; yenileme/geri donuste oynamaz. Karar ilk boyamadan once verilir. */
+(function(){var d=document.documentElement;try{var n=performance.getEntriesByType("navigation")[0],t=n&&n.type;if(/[?&]acilis/.test(location.search)||(t!=="reload"&&t!=="back_forward"))d.classList.add("acilis")}catch(e){d.classList.add("acilis")}})();</script>
 <style>
 /* Plan: erik moru zemin, tozlu gül vurgu, şampanya puan rengi, her ruh halinin kendi sönük tonu.
    Düzen: tek sütun; öneriler büyük afişli, yana kaydırılan kartlar. */
@@ -256,6 +258,9 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;st
 
 .intro{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;transition:opacity .42s ease}
 .intro.out{opacity:0}
+html:not(.acilis) #intro{display:none}
+.intro:not(.oyna)::before,.intro:not(.oyna) *,.intro:not(.oyna) *::after{animation-play-state:paused!important}
+.intro:not(.oyna) .wm{opacity:0}
 /* arkada yavasca acilan gul rengi hale */
 .intro::before{content:"";position:absolute;left:50%;top:44%;width:130vmin;height:130vmin;transform:translate(-50%,-50%) scale(.55);background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 24%,transparent),transparent 72%);opacity:0;animation:hale 1.5s .05s cubic-bezier(.2,.8,.2,1) forwards;pointer-events:none}
 @keyframes hale{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
@@ -295,7 +300,7 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;st
 </head>
 <body>
 <div class="glow" id="glow"></div>
-<div class="intro hide" id="intro" aria-hidden="true">
+<div class="intro" id="intro" aria-hidden="true">
   <div class="splash">
     <svg viewBox="0 0 100 100"><g class="fan f1" style="--a:-20deg"><rect x="35" y="24" width="30" height="48" rx="5" fill="#8E7A99"/></g><g class="fan f2" style="--a:20deg"><rect x="35" y="24" width="30" height="48" rx="5" fill="#F3E9EE"/></g><g class="fan f3" style="--a:0deg"><rect x="35" y="24" width="30" height="48" rx="5" fill="#E08A9E" stroke="#16111A" stroke-width="2.5"/><polygon class="oy" points="44,40 44,56 57,48" fill="#16111A" stroke="#16111A" stroke-width="4" stroke-linejoin="round"/></g></svg>
     <div class="wm">Filmoda</div>
@@ -1893,10 +1898,8 @@ tahYaz();
 /* Acilis: uygulama her yeni acildiginda logo animasyonu (yenileyince tekrar oynamaz); dokununca gecer */
 (function(){
   var ov=document.getElementById("intro");if(!ov)return;
-  var goruldu=false;try{goruldu=sessionStorage.getItem("filmoda_acilis")==="1"}catch(e){}
-  /* ?acilis ile gelinirse her seferinde oynar (deneme icin) */
-  if((goruldu&&!/[?&]acilis/.test(location.search))||window._fl)return;
-  try{sessionStorage.setItem("filmoda_acilis","1")}catch(e){}
+  /* karar <head> icinde verildi (html.acilis); film linkiyle gelindiyse oynamaz */
+  if(!document.documentElement.classList.contains("acilis")||window._fl){ov.classList.add("hide");return}
   var wm=ov.querySelector(".wm");
   wm.innerHTML="Filmoda".split("").map(function(h,i){return '<span style="--i:'+i+'">'+h+'</span>'}).join("");
   ov.classList.remove("hide");
@@ -1908,7 +1911,21 @@ tahYaz();
     setTimeout(function(){ov.classList.add("hide")},hizli?560:880);
     setTimeout(function(){mw.classList.remove("giris")},hizli?1200:1500);
   }
-  t=setTimeout(bitir,1300);
+  /* Animasyon, sayfa ve yazi tipleri hazir olup ekran gorunur olunca BIR KEZ ve bastan oynar.
+     (Telefonun kendi acilis ekrani kalkmadan baslayip yarida gorunmesin diye.) */
+  var basladi=false;
+  function oyna(){
+    if(basladi||bitti)return;
+    if(document.hidden){document.addEventListener("visibilitychange",function v(){if(!document.hidden){document.removeEventListener("visibilitychange",v);oyna()}});return}
+    basladi=true;
+    requestAnimationFrame(function(){requestAnimationFrame(function(){ov.classList.add("oyna");t=setTimeout(bitir,1350)})});
+  }
+  var hazir=0;function bir(){if(++hazir===2)setTimeout(oyna,120)}
+  if(document.readyState==="complete")bir();else window.addEventListener("load",bir,{once:true});
+  var fy=false;function font(){if(fy)return;fy=true;bir()}
+  setTimeout(font,900);
+  try{document.fonts.ready.then(font)}catch(e){font()}
+  setTimeout(function(){if(!basladi)oyna()},2600);
   ov.addEventListener("click",function(){bitir(true)});
 })();
 </script>
