@@ -22,7 +22,7 @@ def snap(pg, n, sels=()):
     KUTU[n] = k; print("ok", n, k, flush=True)
 def sheet_kaydir(pg, sel, ust=120):
     pg.evaluate("([s,u])=>{const sh=document.getElementById('sheet'),e=sh.querySelector(s);if(e)sh.scrollTo({top:e.getBoundingClientRect().top-sh.getBoundingClientRect().top+sh.scrollTop-u,behavior:'instant'})}", [sel, ust]); pg.wait_for_timeout(600)
-def yeni(b, ek="", url="index.html"):
+def yeni(b, ek="", url="index.html", gorselsiz=False):
     c = b.new_context(viewport={"width": 360, "height": 640}, device_scale_factor=3, is_mobile=True, has_touch=True, locale="tr-TR", timezone_id="Europe/Istanbul")
     c.grant_permissions(["clipboard-read","clipboard-write"])
     pg = c.new_page(); pg.clock.set_system_time(SAAT)
@@ -30,8 +30,20 @@ def yeni(b, ek="", url="index.html"):
     def yt(r):
         import re as _re
         m=_re.search(r"/embed/([^?]+)", r.request.url); vid=m.group(1) if m else ""
-        r.fulfill(status=200, content_type="text/html", body=f"<html><body style='margin:0;background:#000'><img src='https://i.ytimg.com/vi/{vid}/hqdefault.jpg' style='width:100%;height:100%;object-fit:cover;display:block'></body></html>")
+        r.fulfill(status=200, content_type="text/html", body="<html><body style='margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#3a2430,#120b14 70%)'><svg width='64' height='64' viewBox='0 0 24 24'><circle cx='12' cy='12' r='11' fill='rgba(255,255,255,.12)'/><path d='M10 8l6 4-6 4z' fill='#fff'/></svg></body></html>")
     pg.route("**/www.youtube-nocookie.com/embed/**", yt)
+    # Reklam/magaza gorsellerinde gercek kisilerin fotograflari olmasin: oneriler animasyon filmlerinden,
+    # Yesilcam ekranlarinda afis/kare gosterilmez (uygulamanin kendi yazili kartlari kalir).
+    def anim(r):
+        import re as _re
+        u=r.request.url
+        if "/discover/movie" in u: u=_re.sub(r"with_genres=[^&]*","with_genres=16",u) if "with_genres=" in u else u+"&with_genres=16"
+        r.continue_(url=u)
+    pg.route("**/api.themoviedb.org/3/discover/**", anim)
+    if gorselsiz:
+        pg.route("**/image.tmdb.org/**", lambda r: r.abort())
+        pg.route("**/i.ytimg.com/**", lambda r: r.abort())
+        pg.add_init_script("document.addEventListener('DOMContentLoaded',function(){var st=document.createElement('style');st.textContent='.row .th{display:none}';document.head.appendChild(st)})")
     pg.add_init_script("localStorage.setItem('filmoda_ob','1');localStorage.setItem('filmoda_intro','1');localStorage.setItem('filmoda_yenilik','1.4');localStorage.setItem('filmoda_ritim',%s);"%json.dumps(RITIM)+ek)
     pg.goto("http://127.0.0.1:8197/"+url); pg.wait_for_selector("#moods .mood", state="attached", timeout=20000); pg.wait_for_timeout(4200)  # intro + Yesilcam katalogu (3 sn)
     pg.evaluate("var o=document.getElementById('intro');if(o)o.classList.add('hide');var k=document.getElementById('bayk');if(k&&!document.getElementById('bay').classList.contains('hide'))k.click()")
@@ -44,14 +56,18 @@ def kartlar(pg, on):
     pg.evaluate("document.querySelectorAll('#rail .card')[0].scrollIntoView({inline:'center',block:'nearest',behavior:'instant'})"); pg.wait_for_timeout(300)
 with sync_playwright() as p:
     b = p.chromium.launch()
-    pg = yeni(b)
-    bekle_img(pg, "#tah", 0)
-    snap(pg, "ana", ["#tah", "#moods .mood:nth-child(2)"])
-    pg.evaluate("document.getElementById('ykn').scrollIntoView({block:'center',behavior:'instant'})"); pg.wait_for_timeout(500); bekle_img(pg, "#ykn img", 1)
+    pg = yeni(b, gorselsiz=True)
+    pg.evaluate("document.getElementById('ykn').scrollIntoView({block:'center',behavior:'instant'})"); pg.wait_for_timeout(800)
     snap(pg, "ana_ykn", ["#ykn"])
-    pg.evaluate("document.getElementById('ykn').click()"); pg.wait_for_timeout(5000)
+    pg.evaluate("document.getElementById('ykn').click()"); pg.wait_for_timeout(3000)
     snap(pg, "kanal", ["#trl .trhead", "#trl .trbox", "#trl .ksonra"])
     pg.evaluate("document.getElementById('trc').click()"); pg.wait_for_timeout(700)
+    pg.click("#n-ara"); pg.wait_for_timeout(500); pg.fill("#q", "1975"); pg.wait_for_timeout(3500)
+    pg.evaluate("document.getElementById('q').blur()"); pg.wait_for_timeout(400)
+    snap(pg, "ara1975", ["#q", "#sonuc .label"])
+    pg.context.close()
+    pg = yeni(b, "localStorage.setItem('filmoda_plat','[8]');")
+    snap(pg, "ana", ["#tah", "#moods .mood:nth-child(2)"])
     pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(300)
     pg.evaluate("document.querySelectorAll('#moods .mood')[1].click()"); pg.wait_for_timeout(500)
     pg.evaluate("document.querySelectorAll('#sure button, #sure .chip')[1].click()"); pg.wait_for_timeout(300)
@@ -78,17 +94,10 @@ with sync_playwright() as p:
     pg.evaluate("window.scrollTo(0,0)"); pg.click("#plb"); pg.wait_for_selector("#ucb"); pg.wait_for_timeout(700)
     snap(pg, "plat0", ["#ucb"]); pg.click("#ucb"); pg.wait_for_timeout(700); snap(pg, "plat_uc", ["#ucb"])
     pg.evaluate("document.getElementById('cl').click()"); pg.wait_for_timeout(800)
-    pg.evaluate("document.getElementById('again').click()"); pg.wait_for_timeout(1500)
-    pg.wait_for_selector("#rail .card", timeout=40000); bekle_img(pg, "#rail .card img", 3)
-    pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(400); snap(pg, "sonuc_uc"); kartlar(pg, "ucart")
-    # zaman makinesi
-    pg.click("#n-ara"); pg.wait_for_timeout(500); pg.fill("#q", "1975"); pg.wait_for_timeout(3500); bekle_img(pg, "#sonuc img", 3)
-    pg.evaluate("document.getElementById('q').blur()"); pg.wait_for_timeout(400)
-    snap(pg, "ara1975", ["#q", "#sonuc .label"])
     pg.context.close()
     # bagLantiyi acan taraf
     q = link.split("?",1)[1] if "?" in link else ""
-    pg = yeni(b, "", "index.html?"+q); pg.wait_for_selector("#rail .card", timeout=40000); bekle_img(pg, "#rail .card img", 3)
+    pg = yeni(b, "localStorage.setItem('filmoda_plat','[8]');", "index.html?"+q); pg.wait_for_selector("#rail .card", timeout=40000); bekle_img(pg, "#rail .card img", 3)
     pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(300)
     snap(pg, "secki", ["#rtitle", "#rsub"])
     json.dump(KUTU, open(f"{OUT}/kutu.json","w"), indent=1)
