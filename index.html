@@ -253,6 +253,7 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;st
 .ykn small{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes yknn{50%{opacity:.2}}
 .dual .tah,.dual .ykn{display:none}
+.meta .yas{padding:1px 7px;border:1px solid var(--line);border-radius:6px;font-size:12px;font-weight:600;letter-spacing:.02em}
 .ksonra{color:#fff;opacity:.6;font-size:13.5px;margin:0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -639,6 +640,13 @@ function havuz(){
   /* uyelik yoksa, platform secilmediyse ya da YouTube Premium seciliyse: resmi YouTube kanallarindaki
      tam filmler de aday (Premium'la reklamsiz izlenir; TMDB'de Premium'un kendi katalogu cok kucuk) */
   if(UC||!ePF().length||ePF().indexOf(188)>=0)isler.push(ytHavuz(gen,max));
+  /* aile: "Aile" turu disinda, resmi yas siniri genel/7+ olan, her yasa uyan cok sevilen filmler de aday */
+  if(kim==="aile"){
+    var mg=S.mood2?(m.g+"|"+moodOf(S.mood2).g):m.g;
+    function pg(r){return (r||[]).filter(function(x){return (x.genre_ids||[]).indexOf(53)<0}).map(function(x){x._pg=1;return x})}
+    isler.push(getir({with_genres:mg,certification_country:"US","certification.lte":"PG",sort_by:"popularity.desc","vote_count.gte":"2000","vote_average.gte":"7"},6).then(pg));
+    isler.push(getir({with_genres:mg,certification_country:"US","certification.lte":"PG",sort_by:"vote_average.desc","vote_count.gte":"3000","vote_average.gte":"7.4"},4).then(pg));
+  }
   /* iki kisi: her iki ruh halinden birer tur iceren filmler (Komedi+Romantik gibi) */
   if(S.mood2){
     var PA=m.g.split("|"),PB=moodOf(S.mood2).g.split("|"),pairs=[];
@@ -696,7 +704,7 @@ function oneri(o){
       if(!f.release_date||f.release_date>bugun)return false;
       if((f.genre_ids||[]).some(function(g){return yasakG.indexOf(g)>=0}))return false;
       /* aile: hangi yoldan gelirse gelsin yalnizca Aile ya da Animasyon etiketli filmler */
-      if(S.kim==="aile"&&(f.genre_ids||[]).indexOf(10751)<0)return false;
+      if(S.kim==="aile"&&(f.genre_ids||[]).indexOf(10751)<0&&!f._pg)return false;
       if(seenKontrol&&S.seen.indexOf(f.id)>=0)return false;
       return true;
     }
@@ -1092,7 +1100,7 @@ function zamanYazi(t){
 var DC={};
 function detayGetir(id,once){
   var c=DC[id];if(c&&Date.now()-c.t<20*60000)return c.p;
-  var p=tmdb("/movie/"+id,{append_to_response:"videos,watch/providers,recommendations,credits,keywords",include_video_language:"tr,en,null"});
+  var p=tmdb("/movie/"+id,{append_to_response:"videos,watch/providers,recommendations,credits,keywords,release_dates",include_video_language:"tr,en,null"});
   DC[id]={p:p,t:Date.now()};p.catch(function(){delete DC[id]});
   return p;
 }
@@ -1112,6 +1120,17 @@ function orjAd(d){
   if(n(o)===n(d.title))return "";
   if(!/^[\u0000-\u024F\u2000-\u206F\s]+$/.test(o))return "";
   return o;
+}
+/* Resmi yas siniri: once Turkiye kaydi, yoksa ABD karsiligi (makine tahmini yok) */
+function yasSiniri(d){
+  try{
+    var r=(d.release_dates&&d.release_dates.results)||[];
+    function al(ulke){var u=r.filter(function(x){return x.iso_3166_1===ulke})[0];if(!u)return "";var c=(u.release_dates||[]).map(function(x){return (x.certification||"").trim()}).filter(Boolean);return c[0]||""}
+    var tr=al("TR");
+    if(tr){if(/genel/i.test(tr))return "Genel izleyici";var n=tr.match(/\d+/);return n?n[0]+"+":""}
+    var us={"G":"Genel izleyici","PG":"7+","PG-13":"13+","R":"18+","NC-17":"18+"}[al("US")];
+    return us||"";
+  }catch(e){return ""}
 }
 /* Bitis saati: simdi baslarsan kacta biter */
 function bitis(dk){var t=new Date(Date.now()+dk*60000);return "bitiş "+("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2)}
@@ -1251,7 +1270,7 @@ function detay(d){
   var genres=(d.genres||[]).map(function(g){return "<span>"+esc(g.name)+"</span>"}).join("");
   sh.querySelector(".sbody").innerHTML=
    '<h2 id="fad" title="Film adını kopyala">'+esc(d.title)+'</h2>'+(orjAd(d)?'<div class="orj" id="orj">'+esc(orjAd(d))+'</div>':'')+
-   '<div class="meta" style="margin:0"><span style="color:var(--gold);font-weight:600">★ '+(d.vote_average||0).toFixed(1)+'</span><span>'+yil(d.release_date)+'</span>'+(d.runtime?'<span>'+sureText(d.runtime)+'</span>':'')+(d.runtime?'<span id="bit">'+bitis(d.runtime)+'</span>':'')+(dilAdi(d.original_language)?'<span id="dil">'+esc(dilAdi(d.original_language))+'</span>':'')+'</div>'+
+   '<div class="meta" style="margin:0"><span style="color:var(--gold);font-weight:600">★ '+(d.vote_average||0).toFixed(1)+'</span><span>'+yil(d.release_date)+'</span>'+(d.runtime?'<span>'+sureText(d.runtime)+'</span>':'')+(d.runtime?'<span id="bit">'+bitis(d.runtime)+'</span>':'')+(yasSiniri(d)?'<span class="yas">'+yasSiniri(d)+'</span>':'')+(dilAdi(d.original_language)?'<span id="dil">'+esc(dilAdi(d.original_language))+'</span>':'')+'</div>'+
    (uyarlama(d)?'<div class="seri">'+uyarlama(d)+'</div>':'')+
    '<div class="seri" id="seri"></div>'+
    '<div class="genres">'+genres+'</div>'+
