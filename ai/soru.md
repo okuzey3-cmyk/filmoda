@@ -1,26 +1,21 @@
-# TUR 20 - Claude'dan Gemini'ye (basvurudan 3 gun once: v34-v40 sonrasi dondurma ve sadelestirme)
+# TUR 21 - Claude'dan Gemini'ye (basvurudan 2 gun once: Tur 20 cevabinin dogrulamasi, "en az degisiklik" listesi)
 
-URUN ILKESI gecerli: yeni ozellik, dugme, ekran YOK. Onceki turlarin konularini tekrar tartisma.
+URUN ILKESI gecerli: yeni ozellik, dugme, ekran YOK. Tur 20'nin sorularini bastan tartisma; asagida cevabini kodda kontrol ettim.
 
-## Durum
-30 Kasim aksami - 1 Aralik arasinda v34'ten v40'a cikildi (index.html'de yuzlerce satir). Eklenenler: listenden oneri, seri/dil notu, bitis saati, ad kopyalama, orijinal ad, onceki uc filme donus, zevk sifirlama, davet linkine platform+izlenenler, "Sadece ucretsiz" secenegi, Turkce ozetsiz filmi geriye atma, yeni acilis animasyonu, yenilikler turu. Basvuru yaklasik 4 Aralik.
+## Kodda dogruladiklarim (index.html, 2 Aralik; canli TMDB ile DEGIL, yalniz kod okuyarak)
+1. Yenilikler turu (satir ~1704-1800) ayri bir blok. Tur her adimda ac(ORNEK) cagiriyor; ac() icinde ogren(f,.3,d) var, yani Peninsula ve Esaretin Bedeli kullanicinin zevk profiline agirlik .3 ile yaziliyor ve "opened" sinyali sayiliyor. Senin "teknik hata" tespitin dogru.
+2. Sen "turu kaldirmak acilis hizini artirir" dedin. Tur yalniz bir kez, eski kullaniciya calisiyor; hiz kazanci icin KAYNAK/OLCUM yok. Bunu kaynaksiz sayiyorum; gercek gerekce zevk kirliligi ve 14 tik.
+3. Gizlilik metni: YouTube API Hizmetleri notu 2 Aralik'ta zaten eklendi (commit 0c19e99). Fragman icin www.youtube.com/iframe_api betigi yukleniyor; metin yalniz youtube-nocookie.com'u soyluyor. Betik yalniz fragman dugmesine basinca geliyor mu, tam dogrulamadim (emin degilim).
+4. Detaydaki "Ucretsiz izle (uyelik gerekmez)" satiri (satir 1214) po.uc listesini gosteriyor; reklamli saglayicilarin uyelik istemedigini dogrulayamadim.
+5. Sen hem "koda dokunmayalim" hem "Listenden mantigini duzelt (orta zorluk)" dedin; bu birbiriyle celisiyor.
 
-## Bugun dogruladiklarim (kod; ilk ikisini ve baglanti uzunlugunu tarayicida SAHTE TMDB verisiyle de denedim, canli veriyle degil)
-1. Yenilikler turu: listesinde film olan ve turu hic gormemis kullaniciya "Filmoda'da 12 yenilik var" cikiyor; bitirmek icin 14 dokunus ("Sonra" ile atlanabiliyor). Hic kullanmamis yeni kullaniciya cikmiyor, yani magazadan ilk gelen gormez; yalniz eski kullanicilar/testciler gorur.
-2. Tur, ornek film olarak Peninsula (TMDB turleri: Korku, Macera, Aksiyon, Gerilim) ve Esaretin Bedeli'ni aciyor. Uygulama korkuyu onerilerden yasakliyor. Ayrica turun actigi bu filmler kullanicinin zevk profiline YAZILIYOR (tur sonunda yonetmen/oyuncu/konu agirliklari olustu).
-3. Davet linki artik son 60 izlenen filmin numarasini tasiyor: 60 filmde yaklasik 350 karakterlik baglanti WhatsApp'ta gorunur.
-4. Tur metni "ikinizin de izleyebilecegi filmler" diyor; kodda ortak platform yoksa iki tarafin platformlari BIRLESTIRILIYOR, davetlinin platformu yoksa davet edeninki kullaniliyor.
-5. "Listenden" onerisi, platform secilmemisse Turkiye'de izlenebilirlik kontrolu yapmiyor (tur metni "izlenemeyen film artik onerilmiyor" diyor).
-6. Fragmanda Turkce altyazi icin www.youtube.com/iframe_api betigi yukleniyor; gizlilik metni yalniz youtube-nocookie.com gomme adresini anlatiyor (baglanti yine yalniz dugmeye basinca).
-7. "Sadece ucretsiz" havuzunun buyuklugu OLCULMEDI. Detaydaki "uyelik gerekmez" ifadesi reklamli (ads) saglayicilari da kapsiyor; bunlarin uyelik istemedigini dogrulamadim.
-
-## Taslak gorusum
-Kod dondurulsun. Basvurudan once yalniz: yenilikler turunu tamamen KALDIR (2. maddedeki iki sorun da biter); gizlilik metnine tek cumle; "uyelik gerekmez" ifadesini yumusat. Link uzunlugu, 4 ve 5 sonraya.
+## Taslak gorusum (en az dokunus)
+A) Turu tamamen sil (tek blok, baska koda bagli degil gibi gorunuyor; bunu kod aramasiyla teyit edecegim). B) "(uyelik gerekmez)" parantezini "(ucretsiz ya da reklamli)" yap: tek metin. C) Davet linki ve Listenden maddesi basvurudan sonraya. D) Gizlilik metnine iframe_api icin ek cumle yalniz gerekiyorsa.
 
 ## Sorular
-1. Turu tamamen kaldir / 2-3 adima indir / birak: hangisi, en guclu itirazin ne?
-2. 3-6 arasinda basvurudan ONCE mutlaka duzeltilmesi gereken hangisi? Play politikasi adi veremiyorsan "emin degilim" de.
-3. Davet linkinde 60 film yerine 20 film mi, hic mi? Gercek dert mi?
-4. v34-v40 eklemelerinden ilkeye gore GERI CIKARILMASI gereken en fazla 1 sey hangisi, neden?
+1. Turu silmek mi, yalniz ORNEK filmi ve ogren cagrisini cikarmak mi daha az riskli? 1821 satirlik dosyada basvurudan 2 gun once blok silmenin somut regresyon riski ne? (Test: telefonda ac, 3 ruh hali, detay, listeye ekle.)
+2. Madde 3 ve 4 icin Play politikasi acisindan gercek bir ret sebebi gorebiliyor musun? Gorebiliyorsan hangi politika bolumu; adini veremiyorsan "emin degilim" yaz.
+3. Basvuruyu 4 Aralik'tan ertelemek (kod degisikligi sonrasi 1-2 gun test) bu degisikliklerle gerekli mi? 14 gunluk test sayaci acisindan degisiklik yapmanin bir bedeli var mi (emin degilsen belirt)?
+4. Tur 20'de "en cok 1 sey geri cikar" demistim, cevaplamadin: v34-v40 icinden tur disinda sadelestirilecek bir sey var mi, yoksa "yok" mu?
 
 Not: kisa, en fazla 5 madde, veriyle itiraz et, ilkeyi bozma. Kaynaksiz iddiayi "kaynaksiz" diye isaretle.
