@@ -1708,28 +1708,36 @@ function iyiMi(f){return !!f.poster_path&&(f.vote_count||0)>=10}
 function ara(){
   var q=$("q").value.trim(),box=$("sonuc"),n=++qn;
   if(q.length<2){box.innerHTML="";return}
-  /* Zaman makinesi: bir yil yazilinca o yilin en cok izlenip en iyi puan alan Turk filmleri.
-     Az oylu, dusuk puanli, belgesel/TV filmi/kisa filmler elenir; siralama agirlikli puanla (az oyla sisen puan one gecmez). */
+  /* Zaman makinesi: bir yil yazilinca o yilin dunyadan ve Turk sinemasindan en sevilen filmleri.
+     Az oylu, dusuk puanli, belgesel/TV/kisa yapimlar elenir; siralama agirlikli puanla (az oyla sisen puan one gecmez). */
   if(/^(19[2-9]\d|20[0-2]\d)$/.test(q)){
-    var yb=function(l){
+    var yb=function(o){
       if(n!==qn)return;box.innerHTML="";
-      if(!l.length){box.appendChild(el("div","msg",q+" yılından öne çıkan bir Türk filmi bulunamadı."));return}
-      box.appendChild(el("div","label",q+" yılının en sevilen Türk filmleri"));
-      var ucz=l.filter(function(f){return YTK&&YTK.m[f.id]}).length;
-      if(ucz)box.appendChild(el("p","ayna",ucz+" tanesi resmi YouTube kanallarında ücretsiz."));
-      l.forEach(function(f){satir(f,box)});
+      if(!o.d.length&&!o.t.length){box.appendChild(el("div","msg",q+" yılından öne çıkan bir film bulunamadı."));return}
+      if(o.d.length){box.appendChild(el("div","label",q+" · Dünyadan en sevilenler"));o.d.forEach(function(f){satir(f,box)})}
+      if(o.t.length){
+        var lt=el("div","label",q+" · Türk sinemasından");if(o.d.length)lt.style.marginTop="22px";box.appendChild(lt);
+        var ucz=o.t.filter(function(f){return YTK&&YTK.m[f.id]}).length;
+        if(ucz)box.appendChild(el("p","ayna",ucz+" tanesi resmi YouTube kanallarında ücretsiz."));
+        o.t.forEach(function(f){satir(f,box)});
+      }
     };
     if(YILC[q]){yb(YILC[q]);return}
-    var ys={include_adult:"false",with_original_language:"tr",primary_release_year:q,sort_by:"vote_count.desc","with_runtime.gte":"70",without_genres:"99,10770"};
-    Promise.all([tmdb("/discover/movie",ys),tmdb("/discover/movie",Object.assign({},ys,{page:"2"})).catch(function(){return {results:[]}})]).then(function(r){
-      var seen={},l=(r[0].results||[]).concat(r[1].results||[]).filter(function(f){if(seen[f.id])return false;seen[f.id]=1;return true});
-      if(YTK)Object.keys(YTK.m).forEach(function(id){var y=YTK.m[id].f;if(!seen[y.id]&&(y.release_date||"").slice(0,4)===q){seen[y.id]=1;l.push(y)}});
-      function iyi(min,pu){return l.filter(function(f){return f.poster_path&&(f.vote_count||0)>=min&&(f.vote_average||0)>=pu})}
-      var s=iyi(10,6);
-      if(s.length<5){var ek=s.concat(iyi(5,6.5));s=ek.filter(function(f,i){return ek.indexOf(f)===i})}
-      function puan(f){var v=f.vote_count||0;return (v*(f.vote_average||0)+25*6.3)/(v+25)+(YTK&&YTK.m[f.id]?.12:0)}
-      s.sort(function(a,c){return puan(c)-puan(a)});s=s.slice(0,20);
-      YILC[q]=s;yb(s);
+    var ys={include_adult:"false",primary_release_year:q,sort_by:"vote_count.desc","with_runtime.gte":"70",without_genres:"99,10770"};
+    var ts=Object.assign({},ys,{with_original_language:"tr"});
+    function bos(){return {results:[]}}
+    Promise.all([tmdb("/discover/movie",ys),tmdb("/discover/movie",Object.assign({},ys,{page:"2"})).catch(bos),tmdb("/discover/movie",ts).catch(bos),tmdb("/discover/movie",Object.assign({},ts,{page:"2"})).catch(bos)]).then(function(r){
+      function tekil(l){var g={};return l.filter(function(f){if(!f||g[f.id]||!f.poster_path)return false;g[f.id]=1;return true})}
+      function wr(f,m,C){var v=f.vote_count||0;return (v*(f.vote_average||0)+m*C)/(v+m)}
+      var d=tekil((r[0].results||[]).concat(r[1].results||[])).filter(function(f){return f.original_language!=="tr"&&(f.vote_count||0)>=200&&(f.vote_average||0)>=6.5});
+      d.sort(function(a,c){return wr(c,400,6.8)-wr(a,400,6.8)});d=d.slice(0,20);
+      var tl=(r[2].results||[]).concat(r[3].results||[]);
+      if(YTK)Object.keys(YTK.m).forEach(function(id){var y=YTK.m[id].f;if((y.release_date||"").slice(0,4)===q)tl.push(y)});
+      tl=tekil(tl);
+      var t=tl.filter(function(f){return (f.vote_count||0)>=10&&(f.vote_average||0)>=6});
+      if(t.length<5){var ek=t.concat(tl.filter(function(f){return (f.vote_count||0)>=5&&(f.vote_average||0)>=6.5}));t=ek.filter(function(f,i){return ek.indexOf(f)===i})}
+      t.sort(function(a,c){return wr(c,25,6.3)+(YTK&&YTK.m[c.id]?.12:0)-wr(a,25,6.3)-(YTK&&YTK.m[a.id]?.12:0)});t=t.slice(0,10);
+      YILC[q]={d:d,t:t};yb(YILC[q]);
     }).catch(function(){if(n!==qn)return;box.innerHTML="";box.appendChild(el("div","msg","Arama şu an yapılamadı. İnternet bağlantını kontrol et."))});
     return;
   }
