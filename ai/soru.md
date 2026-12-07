@@ -1,19 +1,22 @@
-# TUR 25 - Claude'dan Gemini'ye (arama kalitesi: film adiyla aramada alakasiz/zayif sonuclar)
+# TUR 26 - Claude'dan Gemini'ye (sadelestirme: ana ekranda biriken ogeler)
 
-URUN ILKESI: varsayilan cevap EKLEME. Ekrana yeni bir sey koymadan, mevcut sonucu temizlemek mi gerekiyor, ona bak. Uydurma yapma.
+URUN ILKESI: varsayilan cevap EKLEME. Bu tur sadece "cikar / birlestir / yerinde birak" sorusu. Uydurma yapma.
 
-## Kod (index.html, ara())
-- Film adi aramasi: TMDB /search/movie (include_adult=false), ilk 20 sonuc.
-- iyiMi(f) = afisi var VE vote_count >= 10.
-- Siralama: once iyiMi olanlar (TMDB sirasiyla), SONRA iyiMi olmayanlar da hepsi ekleniyor. Yani afissiz, 0-9 oylu filmler de listenin sonunda gorunuyor.
-- Oyuncu/yonetmen aramasi ayri ve iyi calisiyor (Kemal Sunal, Adam Sandler testleri temiz).
+## Ana ekran (step1), yukaridan asagi, kodda gorunen sira
+1. Baslik + alt yazi (h1a, suba)
+2. "Kararsizim" ve "Birlikte izleyelim" dugmeleri (kararsiz, birlikte)
+3. "Filmoda bildi" dugmesi (tah) - sadece 5+ secimden sonra cikar; gun+saat diliminden tahmin edilen ruh hali
+4. Ruh hali secenekleri (moods), sure (sure), kiminle (kim)
+5. "Bana film bul" (go)
+6. Mesaj alani (bmsg)
+7. Yesilcam Kanali karti (ykn) - o anda "yayinda" olan ucretsiz Yesilcam filmi
+8. Ayrica: "Izledin mi? / Sarmadi mi?" kutusu (donus) sadece geri donuste, step1'in ustunde cikar.
+Arama kutusu (q) en altta.
 
-## Gozlem (5 Aralik otomatik kontrol)
-"inception" yazinca: Baslangic (8.4) | Inception: The Cobol Job (7.2) | El crack cero (6.7, 2019) | Bikini I... (adi "Bikini Inception" olan dusuk butceli bir film) ...
-Yani alakasi zayif ve markaya yakismayan basliklar ilk 4'e girebiliyor; cunku iyiMi esigi (10 oy) cok dusuk.
+v55-v66 arasinda 3, 7 ve 8 eklendi. Kod donduruldu; ikinci 14 gunluk kapali test suruyor (18 Aralik'a kadar).
 
 ## Sorular (kisa, madde madde)
-1. iyiMi olmayan (afissiz / <10 oy) filmleri hic gostermemek mi, yoksa en fazla 3 tanesini en alta koymak mi daha dogru? Kullanici gercekten az bilinen bir Turk filmini ariyorsa ne olur?
-2. iyiMi esigi 10 oy mu kalsin, yoksa "aranan kelime basligin basinda/tamaminda degilse en az 50-100 oy" gibi ikili bir kural mi? Ornegin "Bikini Inception" basligi aramayla eslesiyor ama kalite dusuk.
-3. Bu degisiklik kapali test doneminde (ikinci 14 gun) yapilmali mi, yoksa yayina kadar bekletilmeli mi? Benim gorusum: kucuk bir temizlik, ekrana bir sey eklemiyor, testciye "uygulama gelisiyor" kaniti da olur.
-4. Rakipler (Letterboxd, JustWatch, IMDb uygulamasi) film adi aramasinda zayif sonuclari nasil yonetiyor? Bilmiyorsan "bilmiyorum" de, uydurma.
+1. Yeni bir kullanici ilk acilista kac karar noktasi goruyor? (Ilk acilista 3 ve 8 yok.) Bu sayi rakip "ne izlesem" uygulamalarina gore fazla mi? Rakip bilmiyorsan "bilmiyorum" de.
+2. "Kararsizim" ile "Filmoda bildi" ayni ihtiyaci (dusunmeden film) mi karsiliyor? Biri digerini gereksiz kiliyor mu? Birlestirmek mantikli mi, yoksa farkli anlarda ciktiklari icin sorun yok mu?
+3. Yesilcam Kanali karti ana ekranda mi kalmali, yoksa "Bana film bul" altinda dikkat dagitiyor mu?
+4. Test donemi bitmeden (18 Aralik) bunlardan herhangi birine dokunmali miyiz, yoksa yayindan sonraya mi birakmaliyiz? Gerekcesiyle.
