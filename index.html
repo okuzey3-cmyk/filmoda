@@ -1320,7 +1320,7 @@ function detay(d){
   var genres=(d.genres||[]).map(function(g){return "<span>"+esc(g.name)+"</span>"}).join("");
   sh.querySelector(".sbody").innerHTML=
    '<h2 id="fad" title="Film adını kopyala">'+esc(d.title)+'</h2>'+(orjAd(d)?'<div class="orj" id="orj">'+esc(orjAd(d))+'</div>':'')+
-   '<div class="meta" style="margin:0"><span style="color:var(--gold);font-weight:600">★ '+(d.vote_average||0).toFixed(1)+'</span><span>'+yil(d.release_date)+'</span>'+(d.runtime?'<span>'+sureText(d.runtime)+'</span>':'')+(d.runtime?'<span id="bit">'+bitis(d.runtime)+'</span>':'')+(yasSiniri(d)?'<span class="yas">'+yasSiniri(d)+'</span>':'')+(dilAdi(d.original_language)?'<span id="dil">'+esc(dilAdi(d.original_language))+'</span>':'')+'</div>'+
+   '<div class="meta" style="margin:0">'+((d.vote_count||0)>=5?'<span style="color:var(--gold);font-weight:600">★ '+(d.vote_average||0).toFixed(1)+'</span>':'')+'<span>'+yil(d.release_date)+'</span>'+(d.runtime?'<span>'+sureText(d.runtime)+'</span>':'')+(d.runtime?'<span id="bit">'+bitis(d.runtime)+'</span>':'')+(yasSiniri(d)?'<span class="yas">'+yasSiniri(d)+'</span>':'')+(dilAdi(d.original_language)?'<span id="dil">'+esc(dilAdi(d.original_language))+'</span>':'')+'</div>'+
    (konuSatiri(d)?'<div class="konu">'+esc(konuSatiri(d))+'</div>':'')+
    (yilDonumu(d)?'<div class="seri">'+yilDonumu(d)+'</div>':'')+
    (uyarlama(d)?'<div class="seri">'+uyarlama(d)+'</div>':'')+
@@ -1330,7 +1330,7 @@ function detay(d){
    '<div class="label" style="margin-top:0">Nerede izlenir</div>'+
    platHtml+
    ((po.ab||[]).length?'<button class="bul" id="bul">Platformda bulamadın mı?</button>':'')+
-   '<div class="src">Az önce kontrol edildi · Kaynak: '+(po.link?'<a href="'+esc(po.link)+'" target="_blank" rel="noopener">JustWatch</a>':'JustWatch')+(yk?' ve '+esc(yk.ki)+' resmi YouTube kanalı':'')+' (günlük güncellenir; izlemeden önce platformda da bakmanı öneririz)</div>'+
+   '<div class="src">Kaynak: '+(po.link?'<a href="'+esc(po.link)+'" target="_blank" rel="noopener">JustWatch</a>':'JustWatch')+(yk?' ve '+esc(yk.ki)+' resmi YouTube kanalı':'')+' (günlük güncellenir; izlemeden önce platformda da bakmanı öneririz)</div>'+
    kisiHtml(d)+
    '<div class="btns">'+(tvt?'<button id="fr">Fragmanı izle</button>':'<a href="'+link+'" target="_blank" rel="noopener">Fragmanı izle</a>')+'<button class="main" id="ad">'+(inL?"Listemde ✓":"Listeme ekle")+'</button></div>'+
    '<div class="btns soft"><button id="iz">'+(seen?"İzledim ✓":"İzledim")+'</button><button id="pa">Arkadaşına gönder</button></div>'+
@@ -1395,7 +1395,7 @@ function kartCiz(d){
   if(cur)lines.push(cur);lines=lines.slice(0,4);
   var y=360;lines.forEach(function(l){x.fillText(l,90,y);y+=128});
   y+=20;x.fillStyle="#D9B98B";x.font="600 52px "+F;
-  var meta="★ "+(d.vote_average||0).toFixed(1)+"   "+yil(d.release_date)+(d.runtime?"   "+sureText(d.runtime):"");
+  var meta=((d.vote_count||0)>=5?"★ "+(d.vote_average||0).toFixed(1)+"   ":"")+yil(d.release_date)+(d.runtime?"   "+sureText(d.runtime):"");
   x.fillText(meta,90,y);
   var gn=(d.genres||[]).slice(0,3).map(function(q){return q.name}).join(" · ");
   if(gn){x.fillStyle="#A99FB0";x.font="400 44px "+F;x.fillText(gn,90,y+80)}
@@ -1767,7 +1767,9 @@ function ara(){
         return;
       }
       if(!film.length){box.appendChild(el("div","msg","Bu isimle film bulunamadı."));return}
-      film.filter(iyiMi).concat(film.filter(function(f){return !iyiMi(f)})).forEach(function(f){satir(f,box)});
+      var tq=q.toLocaleLowerCase("tr");
+      var temiz=film.filter(function(f){if(!f.poster_path)return false;var bas=(f.title||"").toLocaleLowerCase("tr").indexOf(tq)===0||(f.original_title||"").toLocaleLowerCase("tr").indexOf(tq)===0;return (f.vote_count||0)>=(f.original_language==="tr"||bas?10:50)});
+      (temiz.length?temiz:film).forEach(function(f){satir(f,box)});
     });
   }).catch(function(){
     if(n!==qn)return;
