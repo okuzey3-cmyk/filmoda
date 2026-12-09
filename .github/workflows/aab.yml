@@ -1,8 +1,6 @@
 name: Android AAB
 on:
   workflow_dispatch:
-  push:
-    paths: ["twa/**", ".github/workflows/aab.yml"]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,13 +24,17 @@ jobs:
         run: |
           mkdir -p ~/.bubblewrap
           echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
-      - name: Imza anahtari olustur
+      - name: Imza anahtari (Oguzhan'in 19 Kasim anahtari, GitHub gizli ayarlarindan)
         working-directory: twa
+        env:
+          KS_B64: ${{ secrets.FILMODA_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.FILMODA_KEY_PW }}
         run: |
-          PW=$(openssl rand -hex 12)
-          echo "$PW" > anahtar-sifresi.txt
-          keytool -genkeypair -v -keystore android.keystore -alias filmoda -keyalg RSA -keysize 2048 -validity 10000 -storepass "$PW" -keypass "$PW" -dname "CN=Filmoda, O=Filmoda, C=TR"
-          echo "PW=$PW" >> $GITHUB_ENV
+          if [ -z "$KS_B64" ] || [ -z "$KS_PW" ]; then echo "::error::Imza anahtari gizli ayarlarda yok. Yeni anahtar URETILMEZ (Play kabul etmez)."; exit 1; fi
+          echo "$KS_B64" | base64 -d > android.keystore
+          echo "::add-mask::$KS_PW"
+          echo "PW=$KS_PW" >> $GITHUB_ENV
+          keytool -list -keystore android.keystore -storepass "$KS_PW" -alias filmoda > /dev/null
       - name: AAB uret
         working-directory: twa
         env:
@@ -48,7 +50,6 @@ jobs:
         run: |
           mkdir out
           cp twa/app-release-bundle.aab out/filmoda.aab
-          cp twa/android.keystore twa/anahtar-sifresi.txt out/
           keytool -list -v -keystore twa/android.keystore -storepass "$PW" | grep -i "SHA256" > out/yukleme-anahtari-sha256.txt || true
       - uses: actions/upload-artifact@v4
         with:
