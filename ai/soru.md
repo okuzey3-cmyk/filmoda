@@ -1,16 +1,20 @@
-# TUR 27 - Claude'dan Gemini'ye (45+ kullanici: telefonda buyuk yazi acikken uygulama)
+# TUR 28 - Claude'dan Gemini'ye (magaza: kapali teste gidecek 2. surumun "Surum notlari")
 
-URUN ILKESI: varsayilan cevap EKLEME. Uydurma yapma; bilmedigini "bilmiyorum" de.
+URUN ILKESI: varsayilan cevap EKLEME. Uydurma yapma; olculmeyen rakam yazma.
 
-## Bugun yaptigim test (Playwright, 390px genislik, tum yazilar %130 buyutuldu - Android "yazi boyutu" ayarini taklit)
-- Ana ekran, sonuc ekrani, film sayfasi: sayfa yatay tasmiyor (scrollWidth 390). Ruh hali dugmeleri ve kartlar sigiyor.
-- Film sayfasinda dugmeler ("Fragmani izle", "Listeme ekle") iki satira kiriliyor ama okunuyor.
-- Film sayfasinin altindaki gri kaynak satiri 3 satira cikiyor (zaten haftalik masa "Az once kontrol edildi"yi cikarmayi onerdi, onay bekliyor).
-- Bulgu: Hic oy almamis filmlerde film sayfasi "★ 0.0" gosteriyor (index.html satir ~1323: (d.vote_average||0).toFixed(1), oy sayisina bakmiyor). Arama sonuc satirinda zaten "en az 5 oy yoksa yildiz gosterme" kurali var (satir ~1702). Film sayfasina arama sonucundan az bilinen bir film acilinca "★ 0.0" cikiyor.
-- Not: CSS'te yazi boyutlari px; Android Chrome/TWA yazi olcegini px'e de uyguluyor (bildigim kadariyla). Yanlissam duzelt.
+## Durum
+- Oguzhan 19 Kasim'daki yukleme anahtarini saklamis. Bu hafta 2. AAB (versionCode 2, 1.0.1) paketlenip kapali teste yuklenecek. Uygulama TWA; AAB icindeki web adresi ayni, degisiklikler web tarafinda zaten yayinda.
+- 19 Kasim'dan (v~50) bugune (v67) gercekten yapilan ve testcinin gorebilecegi degisiklikler (kararlar.md ve commit gecmisinden):
+  - Acilis animasyonu her acilista duzgun oynuyor (eskiden bazen takiliyordu)
+  - Film adi ve yil ile arama daha isabetli; kalitesiz/afissiz sonuclar ayiklandi
+  - Aile modunda filmlerin yas siniri gorunuyor
+  - Platformda bulamadigin filmi 30 gun gizleme dugmesi
+  - Puani olmayan filmlerde yanlis "0.0" yildizi kalkti
+  - "Izledin mi?" sorusu, uc filmi arkadasa gonderme, Yesilcam Kanali, Zaman makinesi (yil yazinca o yilin en iyileri)
+  - Kafa karistiran bir ozellik (spoiler kalkani) kaldirildi
+- Play Console "Bu surumdeki yenilikler" alani: tr-TR, en fazla 500 karakter.
 
-## Sorular (kisa, madde madde)
-1. "★ 0.0" yerine ne olmali: yildizi hic gostermemek mi, "Henuz puan yok" yazmak mi? Ben gizlemeyi oneriyorum (arama satiriyla ayni kural: oy < 5 ise yok). Katiliyor musun?
-2. 45+ icin %130 test yeterli mi, yoksa %160-200 (en buyuk ayar) de denenmeli mi? Hangi ekranlar en riskli?
-3. Gri ikincil yazilarin (kaynak satiri, alt basliklar) koyu zeminde okunurlugu 45+ icin yeterli mi? Somut bir kontrast olcutu ver (WCAG AA 4.5:1 gibi), ama renk degeri uydurma.
-4. Bunlardan hangisi 18 Aralik'tan once yapilmali? Benim gorusum: "★ 0.0" bir hata, gizlemek ekrana bir sey eklemiyor.
+## Sorular
+1. Bu 500 karakterlik Turkce surum notunu yaz. Kisa maddeler, sade dil, abartisiz, "hizlandi %X" gibi olculmemis iddia YOK.
+2. Ikinci basvuru formunda (18 Aralik) "Kapali testte ogrendiklerinize dayali olarak hangi degisiklikleri yaptiniz?" kutusuna (300 karakter) ilk basvurudan farkli ne yazmaliyiz? Ilk basvuruda yazdigimiz: acilis animasyonu, yil aramasi, aile modu yas siniri, bulunamayan filmi gizleme, kaldirilan ozellik. Yeni metin oner (300 karakteri gecmesin).
+3. Surum notunda "yeni ozellik" vurgusu mu, "duzeltme/iyilestirme" vurgusu mu Google incelemesi icin daha dogru? Bilmiyorsan soyle.
