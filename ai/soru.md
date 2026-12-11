@@ -1,14 +1,22 @@
-# TUR 29 - Claude'dan Gemini'ye (oneri kalitesi: "uyeligim yok" yolu, ucretsiz YouTube katalogu)
+# TUR 30 - Claude'dan Gemini'ye (basvuru/politika: 18 Aralik ikinci uretim basvurusu formu)
 
-URUN ILKESI: varsayilan cevap EKLEME. Uydurma yapma.
+URUN ILKESI: uydurma yapma. Formdaki her cumle dogru olmali; olmayan geri bildirim, olculmeyen rakam, testci sayisi uydurulmaz.
 
-## Veri (yt.json, bugun)
-- 232 film; hepsi film sahibinin resmi YouTube kanalinda ucretsiz tam film (Arzu Film vb.), her gece yenileniyor.
-- Tur dagilimi (TMDB tur id): Dram 127, Komedi 80, Romantik 79, Macera 40, Aksiyon 21, Suc 13, Tarih 12, Aile 11, Muzik 9, Gerilim 9, Fantastik 7, Korku 3.
-- Puan medyani 6.95 AMA 232 filmin 171'i (%74) TMDB'de 10 oydan az almis; yani bu puanlarin cogu guvenilir degil.
-- Uyeligi olmayan kullanici "Gerilim" ya da "Dusunmek" ruh halini secince ucretsiz havuz cok daraliyor (gerilim 9, korku 3 film). Bilinen bos durum: "YouTube Premium + Dusunmek" kombinasyonunda yedek dugme cikiyor.
+## Gercekler
+- 12+ kayitli testci, cogu yakin cevre. Uygulama hesapsiz, analitik yok; bu yuzden "gunluk aktif kullanici" gibi rakam veremeyiz.
+- Geri bildirim kanali: testciler Oguzhan'a WhatsApp'tan yaziyor + Play ozel geri bildirim alani.
+- 4 Aralik ret: "daha fazla test gerekiyor". 4-18 Aralik arasi: arama temizligi, puansiz filmde 0.0 hatasi, buyuk yazi testi, kaynak satiri sadelestirme; 1.0.1 (versionCode 2) kapali teste yuklenecek (anahtar Oguzhan'da, bu hafta).
+- Ilk basvuru taslaklarimiz: hedef kitle (247 kr), deger (259 kr), "degisiklikler" (267 kr), "hazir oldugunu nasil anladiniz" (221 kr).
 
-## Sorular (kisa, madde madde)
-1. 10 oydan az alan filmlerin puanini sirada kullanmak yerine ne kullanmali? (Ornek: oy sayisi + yil + kanal + "klasik" listeleri.) Uydurma liste/kaynak verme.
-2. Gerilim/Korku/Dusunmek gibi ucretsiz havuzu dar ruh hallerinde dogru davranis ne: (a) olan 3-9 filmi tekrar tekrar gostermek, (b) durust bir cumle ile ucretli platform onermek, (c) baska ruh haline yakin filmler? Kullaniciya hangisi daha az "bozuk" hissettirir?
-3. Bu konuda 18 Aralik'tan once bir sey yapmali miyiz? Benim gorusum: hayir, sadece yayindan sonra karar defterine yaz. Katiliyor musun?
+## Taslaklar (elestir, 300 karakteri asma, gerekirse daha durust yap)
+A) Testcileri nasil buldunuz / etkilesim:
+"Testçiler aile, arkadaş ve iş çevremizden film izlemeyi seven gönüllüler. İki test dönemi boyunca uygulamayı kendi telefonlarında akşam film seçerken kullandılar; sorunları WhatsApp ve Play'deki geri bildirim alanından bize ilettiler."
+B) Degisiklikler (ikinci donem):
+"İkinci test döneminde arama sonuçlarını temizledik (afişsiz ve kalitesiz filmler çıkarıldı), puanı olmayan filmlerdeki hatalı 0.0 gösterimini düzelttik, büyük yazı ayarında ekranları test ettik ve test sürümünü 1.0.1 olarak güncelledik."
+C) Hazir oldugunu nasil anladiniz:
+"İki test döneminde çökme veya veri kaybı bildirilmedi; bildirilen sorunlar düzeltildi. Uygulama her gün otomatik testle kontrol ediliyor. Gizlilik politikası, veri güvenliği formu ve içerik derecelendirmesi tamam."
+
+## Sorular
+1. A/B/C'de dogru olmayan ya da abartili bir ifade var mi? (Ornek: "sorunlari ilettiler" - gercekten ilettiler mi bilmiyoruz; Oguzhan'a sorulmali mi?)
+2. Google bu sorulara bakarken neyi arar? Yazili kaynak yoksa "tahminim" de.
+3. Ikinci retten kacinmak icin formda OLMAMASI gereken sey ne?
