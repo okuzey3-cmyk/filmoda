@@ -43,6 +43,7 @@ gemini-3.8-flash-tts
 gemini-3.8-flash-lite-tts
 gemini-robotics-er-2-preview
 gemini-2.5-computer-use-preview-10-2025
+gemini-transcribe-1
 antigravity-preview-05-2026
 antigravity-preview-09-2026
 antigravity-preview-latest
