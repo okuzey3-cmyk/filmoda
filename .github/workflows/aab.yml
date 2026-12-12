@@ -30,8 +30,11 @@ jobs:
           KS_PW: ${{ secrets.FILMODA_KEY_PW }}
         run: |
           if [ -z "$KS_PW" ]; then echo "::error::FILMODA_KEY_PW gizli ayari yok. Yeni anahtar URETILMEZ (Play kabul etmez)."; exit 1; fi
+          KS_PW=$(printf '%s' "$KS_PW" | tr -d '\r\n\t ')
           echo "::add-mask::$KS_PW"
-          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android.keystore.enc -out android.keystore -pass env:KS_PW
+          echo "sifre uzunlugu: ${#KS_PW}"
+          export KS_PW
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android.keystore.enc -out android.keystore -pass env:KS_PW || { echo "::error::Sifre cozme basarisiz (sifre yanlis olabilir)"; exit 1; }
           keytool -list -v -keystore android.keystore -storepass "$KS_PW" -alias filmoda | grep -q "0A:FD:F8:C4:65:2A:FA:45:97:67:9A:FB:38:AA:40:EB:A1:3A:2F:41:AD:21:3A:75:4A:A4:98:45:AE:30:50:C3" || { echo "::error::Anahtar parmak izi tutmuyor"; exit 1; }
           echo "PW=$KS_PW" >> $GITHUB_ENV
       - name: AAB uret
