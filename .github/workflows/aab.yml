@@ -24,17 +24,16 @@ jobs:
         run: |
           mkdir -p ~/.bubblewrap
           echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
-      - name: Imza anahtari (Oguzhan'in 19 Kasim anahtari, GitHub gizli ayarlarindan)
+      - name: Imza anahtari (Oguzhan'in 19 Kasim yukleme anahtari, sifreli dosyadan)
         working-directory: twa
         env:
-          KS_B64: ${{ secrets.FILMODA_KEYSTORE_B64 }}
           KS_PW: ${{ secrets.FILMODA_KEY_PW }}
         run: |
-          if [ -z "$KS_B64" ] || [ -z "$KS_PW" ]; then echo "::error::Imza anahtari gizli ayarlarda yok. Yeni anahtar URETILMEZ (Play kabul etmez)."; exit 1; fi
-          echo "$KS_B64" | base64 -d > android.keystore
+          if [ -z "$KS_PW" ]; then echo "::error::FILMODA_KEY_PW gizli ayari yok. Yeni anahtar URETILMEZ (Play kabul etmez)."; exit 1; fi
           echo "::add-mask::$KS_PW"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android.keystore.enc -out android.keystore -pass env:KS_PW
+          keytool -list -v -keystore android.keystore -storepass "$KS_PW" -alias filmoda | grep -q "0A:FD:F8:C4:65:2A:FA:45:97:67:9A:FB:38:AA:40:EB:A1:3A:2F:41:AD:21:3A:75:4A:A4:98:45:AE:30:50:C3" || { echo "::error::Anahtar parmak izi tutmuyor"; exit 1; }
           echo "PW=$KS_PW" >> $GITHUB_ENV
-          keytool -list -keystore android.keystore -storepass "$KS_PW" -alias filmoda > /dev/null
       - name: AAB uret
         working-directory: twa
         env:
