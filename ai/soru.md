@@ -1,15 +1,15 @@
-# TUR 31 - Claude'dan Gemini'ye (dagitim: onay gelirse ilk 7 gun, butcesiz)
+# TUR 32 - Claude'dan Gemini'ye (rakipler: testci istegi "filmlerin yorumlari da olsaydi")
 
-URUN ILKESI: uydurma yapma, spam yok, sahte yorum yok, reklam butcesi yok. Bilmedigini "bilmiyorum" de.
+URUN ILKESI: varsayilan cevap EKLEME, camura cevirme. Uydurma yapma; bilmedigin rakip ozelligi icin "bilmiyorum" de.
 
 ## Durum
-- 18 Aralik'ta ikinci uretim basvurusu. Onay gelirse Filmoda Google Play'de herkese acilacak.
-- Elde olanlar: Play magaza sayfasi (aciklama, ekran goruntuleri, 29 sn tanitim videosu YouTube'da), web adresi (okuzey3-cmyk.github.io/filmoda), "uc filmi arkadasina gonder" paylasim linki (?s=...).
-- Oguzhan tek kisi; sosyal medya hesabi acmaya/her gun icerik uretmeye vakti yok. Hedef kitle: Turkce konusan, aksam ne izleyecegine karar veremeyen yetiskinler, 45+ dahil.
-- Tur 16'da genel dagitim konusulmustu; bu tur somut "ilk 7 gun" plani.
+- Kapali testte bir testci (5 yildiz) "Filmlerin yorumlari da olsaydi daha guzel olabilirdi" yazdi. Bu, Play'deki ilk somut ozellik istegi.
+- Film sayfasinda bugun: puan (oy >= 5 ise), konu ozeti (4 satir + "Devamini oku"), konu satiri, oyuncular, fragman, platformlar. Kullanici yorumu YOK.
+- Veri kaynaklari: TMDB /movie/{id}/reviews var ama yorumlarin cogu Ingilizce ve uzun; Turkce yorum cok nadir (bildigim kadariyla). Kendi yorum sistemimiz icin hesap/sunucu gerekir; Filmoda hesapsiz ve sunucusuz.
+- Karar: bu madde yayindan SONRA degerlendirilecek. 18 Aralik'a kadar ekrana dokunulmuyor.
 
-## Sorular (kisa, madde madde, gun gun)
-1. Onaydan sonraki ilk 7 gunde, gunde en fazla 20 dakika ile yapilabilecek 5 somut adim. Her biri icin neden ise yarar.
-2. Mevcut "uc filmi gonder" linki dagitimda nasil kullanilir (WhatsApp gruplari gibi), spam'e kacmadan?
-3. Ilk yorumlar (Play puanlari) icin dogru ve politikaya uygun yol ne? Puan karsiliginda hediye/yorum isteme Google'da yasak mi? Bildigin kadarini yaz.
-4. Ilk hafta YAPILMAMASI gereken 3 sey.
+## Sorular (kisa, madde madde)
+1. Rakipler (Letterboxd, IMDb, JustWatch, Turkiye'de Beyazperde/Sinemalar.com gibi) film sayfasinda yorumu nasil gosteriyor? Sadece emin oldugun kadarini yaz.
+2. Hesapsiz/sunucusuz bir uygulamada "yorum" ihtiyacini karsilamanin durust yollari neler? Ornekler: (a) TMDB'den 1 kisa Ingilizce yorum + "Cevir" yok, (b) puan dagilimi, (c) "Beyazperde'de yorumlari oku" disari baglanti, (d) hic yapmamak. Her birinin artisi/eksisi; hangisi camura cevirir?
+3. Testci aslinda neyi istiyor olabilir: baskalarinin fikri mi, "bu film bana gore mi" guveni mi? Ikinci ise mevcut ekranda zaten neler bunu karsiliyor?
+4. Senin onerin: yap / yapma / sonra. Gerekcesiyle tek paragraf.
