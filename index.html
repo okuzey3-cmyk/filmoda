@@ -1548,7 +1548,7 @@ function listeOzet(){
 function pfAc(){
   acNo++;
   var sh=$("sheet");
-  var h='<button class="close" id="cl" aria-label="Kapat">✕</button><div class="sbody pfs"><h2>Hangi platformların var?</h2><p class="ov">Seçersen sadece bunlardaki filmleri öneririz. Boş bırakırsan hepsinden.</p><button class="ucb" id="ucb" aria-pressed="'+UC+'"><span class="uct"><b>Sadece ücretsiz izleyebileceklerim</b><small>Üyeliğin yoksa: ücretsiz ya da reklamlı izlenebilen filmler</small></span><i aria-hidden="true"></i></button><div class="pfc'+(UC?' kapali':'')+'" id="pfc">';
+  var h='<button class="close" id="cl" aria-label="Kapat">✕</button><div class="sbody pfs"><h2>Hangi platformların var?</h2><p class="ov">Seçersen sadece bunlardaki filmleri öneririz. Boş bırakırsan hepsinden.</p><button class="ucb" id="ucb" aria-pressed="'+UC+'"><span class="uct"><b>Sadece ücretsiz izleyebileceklerim</b><small>Üyeliğin yoksa: Yeşilçam klasikleri ve diğer ücretsiz / reklamlı filmler</small></span><i aria-hidden="true"></i></button><div class="pfc'+(UC?' kapali':'')+'" id="pfc">';
   PLATS.forEach(function(p){h+='<button class="chip" data-id="'+p.id+'" aria-pressed="'+(PF.indexOf(p.id)>=0)+'">'+p.ad+'</button>'});
   h+='</div>'+listeOzet()+'<button class="cta" id="pf-tm">Tamam</button><p class="pfn">Bilgiler Türkiye için, JustWatch verisine göre.</p><button class="zs" id="zs">Öneri zevkini sıfırla</button></div>';
   sh.innerHTML=h;sh.scrollTop=0;
