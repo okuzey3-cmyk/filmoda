@@ -1,24 +1,20 @@
-# TUR 34 - Claude'dan Gemini'ye (basvuru: 19 Aralik ikinci uretim basvurusu - SON TASLAK)
+# TUR 35 - Claude'dan Gemini'ye (oneri kalitesi: her aksam acan kullanici ayni filmleri gorur mu?)
 
-KURAL: Her cumle dogru olmali. Olmayan sey, olculmeyen rakam, "testci soyledi" denmeyen sey yazilmaz. Her kutu 300 karakteri gecmez.
+URUN ILKESI: varsayilan cevap EKLEME, ekrana bir sey koymadan. Uydurma yapma; koddaki sayilari degistirme onerisinde gerekce ver.
 
-## Gercekler (dogrulanmis)
-- 1. donem 20 Kasim-4 Aralik, 2. donem 4-18 Aralik. 12+ testci.
-- Play Console (12 Aralik, 28 gun): 16 cihaza yuklendi, 14 ilk acilis, 13 aylik etkin cihaz.
-- 4 yazili test geri bildirimi (5 yildiz), gelistirici hepsine yanit verdi. Istek: "filmlerin yorumlari da olsaydi" -> sade ve hesapsiz yapiyi korumak icin simdilik eklenmedi, not alindi.
-- 12 Aralik: surum 1.0.1 (versionCode 2) kapali teste yuklendi.
-- 2. donemde yapilan duzeltmeler: aramada afissiz/kalitesiz sonuclar ayiklandi; puani olmayan filmde yanlis "0.0" kalkti; "Az once kontrol edildi" yanlis ifadesi kalkti; buyuk yazi (%130) ayarinda ekranlar test edildi; ucretsiz filmler aciklamasi netlestirildi.
-- Her gun otomatik kontrol calisiyor (arama, film sayfasi, platformlar).
+## Koddan (index.html skorla/sec), dogrulanmis
+- Skor: 0.36*kalite + 0.34*ruh hali uyumu + 0.15*sure/kim uyumu + 0.07*populerlik + 0.05*"saklı cevher" + 0.03*Turk filmi; kisisel zevk (pers) lam oraninda karisir.
+- Daha once GOSTERILEN film cezasi: s -= 0.35 * exp(-(gecen gun)/12). Yani bugun gosterilen film -0.35; 12 gun sonra ~-0.13; 30 gun sonra ~-0.03.
+- Reddedilen ("bunu gecme" vb.) film 45 gun boyunca -0.5.
+- Secim: en iyi 30 aday icinden olasiliksal + cesitlilik (hep ayni uc film cikmasin).
+- Oturum icinde S.seen listesi ayni filmi tekrar vermez (30'u gecince son 12 tutulur).
+- Gecmis kalici (localStorage), uygulama kapanip acilsa da sayilir.
 
-## Taslaklar (kisalt, duzelt, abartiyi at; her biri <=300 karakter)
-A) Testcileri nasil buldunuz, nasil kullandilar:
-"Testçiler aile, iş ve arkadaş çevremizden film izlemeyi seven gönüllüler. İki test döneminde uygulama 16 cihaza yüklendi, 13 cihaz son bir ayda düzenli kullandı; 4 testçi Play üzerinden yazılı geri bildirim verdi ve hepsine yanıt verdik."
-B) Testten ogrendiklerinizle ne degistirdiniz:
-"Arama sonuçlarından afişsiz ve kalitesiz filmleri ayıkladık, puanı olmayan filmlerdeki hatalı 0.0 gösterimini düzelttik, büyük yazı ayarında ekranları test ettik ve 1.0.1 sürümünü yayınladık. Film yorumları isteğini sade yapıyı korumak için ileriye not aldık."
-C) Hazir oldugunu nasil anladiniz:
-"İki test döneminde çökme veya veri kaybı bildirilmedi, bildirilen sorunlar düzeltildi. Uygulama her gün otomatik testle kontrol ediliyor. Gizlilik politikası, veri güvenliği formu ve içerik derecelendirmesi tamamlandı."
+## Senaryo
+45+ bir kullanici her aksam "Sakin" + "1,5 saat" + "Esimle" seciyor. Bu dar kombinasyonda aday havuzu kucuk olabilir (ornek: ~60-120 film).
 
-## Sorular
-1. A/B/C'de dogru olmayan ya da riskli ifade var mi? Varsa hangisi, neden.
-2. Her birini 300 karakter altinda son haline getir.
-3. Ilk basvurudakiyle (4 Aralik) ayni gorunmemesi icin ne fark etmeli?
+## Sorular (kisa, madde madde)
+1. 0.35 ceza ve 12 gunluk sonum bu kullanici icin yeterli mi? 2. hafta sonunda ayni filmlerin geri donmesi "uygulama hep ayni seyi soyluyor" hissi verir mi? Matematik ile acikla (ornek: kalite farki 0.1 olan iki film).
+2. Ceza 0.5'e veya sonum 20 gune cikarsa ne bozulur? (Ornek: iyi film havuzu biter, kalitesiz film one gecer.)
+3. Gostermek ile bakmak (detayina acmak) ayni ceza mi almali? Acip bakip izlemeyen film daha az mi, daha cok mu cezalanmali?
+4. Bunlardan herhangi biri 18 Aralik'tan once mi yapilmali, yayindan sonra mi? Benim gorusum: sonra.
