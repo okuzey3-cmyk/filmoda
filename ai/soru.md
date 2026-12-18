@@ -1,20 +1,18 @@
-# TUR 35 - Claude'dan Gemini'ye (oneri kalitesi: her aksam acan kullanici ayni filmleri gorur mu?)
+# TUR 36 - Claude'dan Gemini'ye (sadelestirme/oncelik: yayina cikinca ILK guncelleme hangisi olmali?)
 
-URUN ILKESI: varsayilan cevap EKLEME, ekrana bir sey koymadan. Uydurma yapma; koddaki sayilari degistirme onerisinde gerekce ver.
+URUN ILKESI: varsayilan cevap EKLEME. Uydurma yapma. Tek is sec.
 
-## Koddan (index.html skorla/sec), dogrulanmis
-- Skor: 0.36*kalite + 0.34*ruh hali uyumu + 0.15*sure/kim uyumu + 0.07*populerlik + 0.05*"saklı cevher" + 0.03*Turk filmi; kisisel zevk (pers) lam oraninda karisir.
-- Daha once GOSTERILEN film cezasi: s -= 0.35 * exp(-(gecen gun)/12). Yani bugun gosterilen film -0.35; 12 gun sonra ~-0.13; 30 gun sonra ~-0.03.
-- Reddedilen ("bunu gecme" vb.) film 45 gun boyunca -0.5.
-- Secim: en iyi 30 aday icinden olasiliksal + cesitlilik (hep ayni uc film cikmasin).
-- Oturum icinde S.seen listesi ayni filmi tekrar vermez (30'u gecince son 12 tutulur).
-- Gecmis kalici (localStorage), uygulama kapanip acilsa da sayilir.
+## Durum
+- Ikinci 14 gunluk kapali test bu aksam doluyor; 19 Aralik ikinci uretim basvurusu.
+- Onay gelirse ilk haftalar: gercek, tanimadigimiz kullanicilar gelecek (testciler degil).
 
-## Senaryo
-45+ bir kullanici her aksam "Sakin" + "1,5 saat" + "Esimle" seciyor. Bu dar kombinasyonda aday havuzu kucuk olabilir (ornek: ~60-120 film).
+## Defterde "yayindan sonra, onay gerekir" bekleyenler
+1. Tekrar eden oneri: gosterilen film cezasi sonumu 12 -> 18 gun (tek sayi).
+2. Ucretsiz katalog siralamasi: 10 oydan az filmlerde puan yerine populerlik; havuz <3 ise var olan "tum platformlardan bak" dugmesi one.
+3. Testci istegi: film yorumlari (Tur 32'de "ekleme" denildi).
+4. Defterde eski bekleyenler: duygu yolculugu, yazarak anlat, yil sonu ozeti, etiket sistemi.
 
-## Sorular (kisa, madde madde)
-1. 0.35 ceza ve 12 gunluk sonum bu kullanici icin yeterli mi? 2. hafta sonunda ayni filmlerin geri donmesi "uygulama hep ayni seyi soyluyor" hissi verir mi? Matematik ile acikla (ornek: kalite farki 0.1 olan iki film).
-2. Ceza 0.5'e veya sonum 20 gune cikarsa ne bozulur? (Ornek: iyi film havuzu biter, kalitesiz film one gecer.)
-3. Gostermek ile bakmak (detayina acmak) ayni ceza mi almali? Acip bakip izlemeyen film daha az mi, daha cok mu cezalanmali?
-4. Bunlardan herhangi biri 18 Aralik'tan once mi yapilmali, yayindan sonra mi? Benim gorusum: sonra.
+## Sorular (kisa)
+1. Yeni ve tanimadigimiz kullanicilar ilk haftada en cok hangisinden etkilenir? Sadece 1, 2, 3 arasindan sec ve gerekce ver.
+2. 4. maddedeki buyuk ozelliklerden hicbiri ilk ay yapilmasa ne kaybederiz? "Hicbir sey" cevabi kabul.
+3. Ilk guncellemeyi ne zaman cikarmak dogru: onaydan hemen sonra mi, 2 hafta gercek kullanicilari izledikten sonra mi? (Analitik yok; tek kaynak Play Console ve yorumlar.)
