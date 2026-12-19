@@ -1,18 +1,13 @@
-# TUR 36 - Claude'dan Gemini'ye (sadelestirme/oncelik: yayina cikinca ILK guncelleme hangisi olmali?)
+# TUR 37 - Claude'dan Gemini'ye (magaza/ASO: herkese acilinca magaza sayfasi icin tek duzeltme)
 
-URUN ILKESI: varsayilan cevap EKLEME. Uydurma yapma. Tek is sec.
+URUN ILKESI: uydurma yapma; "ASO'da sunu yaparsan X kat indirme" gibi kaynaksiz rakam verme.
 
 ## Durum
-- Ikinci 14 gunluk kapali test bu aksam doluyor; 19 Aralik ikinci uretim basvurusu.
-- Onay gelirse ilk haftalar: gercek, tanimadigimiz kullanicilar gelecek (testciler degil).
-
-## Defterde "yayindan sonra, onay gerekir" bekleyenler
-1. Tekrar eden oneri: gosterilen film cezasi sonumu 12 -> 18 gun (tek sayi).
-2. Ucretsiz katalog siralamasi: 10 oydan az filmlerde puan yerine populerlik; havuz <3 ise var olan "tum platformlardan bak" dugmesi one.
-3. Testci istegi: film yorumlari (Tur 32'de "ekleme" denildi).
-4. Defterde eski bekleyenler: duygu yolculugu, yazarak anlat, yil sonu ozeti, etiket sistemi.
+- Bugun (19 Aralik) ikinci uretim basvurusu yapiliyor.
+- Magaza sayfasi 2 Aralik'ta yenilendi: ad "Filmoda: Ne İzlesem? Film Öner", kisa aciklama reklamsiz/uyeliksiz/ucretsiz vurgusu, gercek ekran goruntuleri, 29 sn tanitim videosu.
+- Henuz hic herkese acik yorum/puan yok; ilk gunlerde magaza sayfasinda puan gorunmeyecek.
 
 ## Sorular (kisa)
-1. Yeni ve tanimadigimiz kullanicilar ilk haftada en cok hangisinden etkilenir? Sadece 1, 2, 3 arasindan sec ve gerekce ver.
-2. 4. maddedeki buyuk ozelliklerden hicbiri ilk ay yapilmasa ne kaybederiz? "Hicbir sey" cevabi kabul.
-3. Ilk guncellemeyi ne zaman cikarmak dogru: onaydan hemen sonra mi, 2 hafta gercek kullanicilari izledikten sonra mi? (Analitik yok; tek kaynak Play Console ve yorumlar.)
+1. Puani hic olmayan yeni bir uygulamada kullaniciyi "yukle"ye en cok ne iter: ilk ekran goruntusu mu, kisa aciklama mi, video mu? Bildigin kadariyla; emin degilsen "tahminim" de.
+2. Onaydan sonra ilk 2 haftada magaza sayfasinda TEK bir degisiklik yapacak olsak ne olmali, yoksa "hic dokunma" mi? Gerekce.
+3. Ilk yorumlar gelmeye basladiginda gelistirici yanitinda neye dikkat etmeli (kisa, kurumsal, savunmaci olmayan)? Ornek tek bir yanit yaz.
