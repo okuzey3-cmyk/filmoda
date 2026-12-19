@@ -35,6 +35,8 @@ gemini-4-argon
 gemini-4-carbon
 gemini-4-hydrogen
 gemini-4-neon
+gemini-helium
+gemini-4-helium
 lyria-3-clip-preview
 lyria-3-pro-preview
 lyria-3.5
